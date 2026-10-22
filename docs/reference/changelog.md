@@ -9,15 +9,34 @@
 
 ## 重大变更
 
+### 2026-10：付费改走平台钱包
+
+- 每个 Router 用户一个 **USD 平台钱包**，Share Market、Client Market 和所有供应商共用；整数复式账本，USD 是唯一记账货币
+- 充值：Router Owner 配置的内置支付渠道（首个为 DujiaoPay，链上加密货币付款），新渠道先灰度、首笔核实到账后才对所有人开放；到账金额 1–1,000 USD，另付维护费（默认 5%，Owner 可在 0–100% 调整）；只有网关认证查单并核对链上回执后才入账
+- 余额不能提现、不支持自助退款；可以用邮箱验证码免费转给同一 Router 上已验证的用户（默认单笔、每 UTC 日各 5,000 USD）
+- 供应商可以把已成熟的净收入 1:1 转入自己的平台钱包：不收费、不可撤回，转入后不能再提现
+- 新的付费拼车位和付费主机按**日历月**计价：报价不冻结，确认后冻结，授权下发 / 开通成功才扣款；付费拼车位默认 12 小时健康服务时长 + 100 万 Token 试用（可按位子调整），付费主机试用 12 小时；试用不扣钱；可选自动续费
+- 月租按服务可用时间结算：可用的时段计入供应商收入，Router 观测到不可用的时段和提前结束剩下的部分退回买家钱包
+- 余额不足 → 服务暂停，第 5 天提醒，默认第 7 天终止；不透支、不记欠款
+- 供应商收入只来自已履约的服务：平台服务费默认 10%（上调 7 天后生效、下调立即生效），净收入沉淀 7 天后申请 USDT（TRON）提现，由 Router Owner 审核后线下转账
+- 服务争议：退款回到买家钱包，争议期间冻结相关供应商收入
+- USD/CNY 改为每 15 分钟从 api.exchangerate.fun 获取；`CC_SWITCH_ROUTER_MARKET_USD_CNY_RATE` 只是还没成功获取过时的回退值，不再能在 Settings 修改
+- 新增环境变量：`CC_SWITCH_ROUTER_MARKET_PAYMENT_MASTER_KEYS` / `CC_SWITCH_ROUTER_MARKET_PAYMENT_MASTER_KEY`、`CC_SWITCH_ROUTER_MARKET_SUSPENDED_TERMINATE_DAYS`
+- 新页面：`/account/wallet/`（平台余额）、`/account/earnings/`（收入与提现）、`/account/provider-settings/`（Provider 设置）、`/wallet-checkout/`（站内付款页）；旧的 `/account/billing`、`/account/payments`、`/account/market-access`、`/account/market-readiness` 自动跳转
+
+**影响**：平台钱包由每个 Router 的 Owner 单独启用 —— 先在影子模式完成真实商户收款验收，再经 Owner 接口批准切换，单向不可回退。启用后旧的供应商直收写接口（账单、收款资料、币安自动到账、供应商授信）返回 `410 Gone`，在另一种模式下发布的付费挂牌要重新发布。按天计价只为已有挂牌和合同保留。
+
 ### 交易模型：从 token 计量改为拼车位
 
 - 独立 Token Market（`cc-switch-market`）完全下线，`/v1/markets*`、`/v1/market/*`、`/_market/proxy/*` 统一返回 **`410 Gone`**
 - 旧表经 migration 19 归档校验、migration 21 二次校验后**物理删除**，只留一份不含身份信息的聚合 retirement receipt
-- 替代：Router 内建 Share Market，按**拼车位**售卖，每位一个每日 USD 价格
+- 替代：Router 内建 Share Market，按**拼车位**售卖，每位一个每日 USD 价格（2026-10 起新挂牌改为每月价格）
 
 **影响**：市场签发的 `sk-...` key 全部失效。改用 Router 用户 API Token（`/account/api-keys`，scope `share:invoke`）。
 
 ### 账务：从抽成 + 提现改为线下结算
+
+> 已被上面的「2026-10：付费改走平台钱包」取代，以下是当时的变更记录。
 
 - 移除 10% + 5% 平台抽成、Gate.io 自动提现和 `ledger` 五个余额字段
 - 替代：按「买家 × 供应商」聚合的 **USD 赊账账户**，Share Market 与 Client Market 共用一本
@@ -25,7 +44,7 @@
 - 前 12 小时**健康服务时长**免费；只对 Router 观测到健康的时间段计费
 - 默认汇率 1 USD : 7 CNY，开票时冻结进发票；**CNY 不参与记账**
 
-**影响**：不再有充值和余额。租用前请确认自己接受线下结算。
+**影响**（当时）：不再有充值和余额。租用前请确认自己接受线下结算。
 
 ### 客户端：从 Tauri 桌面应用改为 Rust 单二进制
 
@@ -56,10 +75,12 @@ sharedWithEmails · marketAccessMode · accessByApp · appSettings
 
 ### 服务期限的语义收紧
 
-- 从**买家确认租用成功**的那一刻起算，冻结进 Router Subscription 与 Client 授权策略
-- 授权延迟**不延长**，计费暂停**不延长**，到期**不恢复**服务
+- 从**授权首次在 Client 上生效**的那一刻起算：Router 下发相对期限，Client 写入绝对到期时间，Router 核对后冻结进 Subscription
+- 授权下发前的等待**不消耗**期限，计费暂停**不延长**，到期**不恢复**服务
 - 付费定期位到期立即终结计费合同并走安全吊销流程
 - **吊销失败时该位不会提前回到可售状态**
+
+（2026-10 起新的付费位按日历月续、没有固定期限，固定期限只剩免费位使用。）
 
 ### 请求体上限改为三档协商
 
@@ -75,7 +96,7 @@ sharedWithEmails · marketAccessMode · accessByApp · appSettings
 
 ### 用量口径
 
-Client 侧用量只统计 **Token / 状态 / 延迟**，不计算成本或 USD 金额，也不保存市场用户、价格或账本。金额只在 Router 侧的市场账务中。
+Client 侧用量只统计 **Token / 状态 / 延迟**，不计算成本或 USD 金额，也不保存市场用户、价格或账本。金额只在 Router 侧（现在是平台钱包）。
 
 ### 显式绑定，不做故障转移
 
@@ -90,6 +111,8 @@ Managed OAuth Provider Bundle 必须显式绑定账号。请求**不**按占用�
 | 反代协议 | Anthropic / OpenAI / Gemini 兼容协议保持稳定 |
 | v1 Share 字段 | 不兼容，fail-closed |
 | 旧 Market 端点 | 不兼容，`410 Gone` |
+| 供应商直收写接口（账单、收款资料、币安自动到账、供应商授信） | 平台钱包启用前仍是付费拼车位的资金轨道；启用后 `410 Gone`，只用来了结已有义务 |
+| 平台钱包启用 | 单向，不可回退到旧模式 |
 
 ## 文档站本身
 

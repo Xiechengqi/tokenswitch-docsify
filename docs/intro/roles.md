@@ -6,7 +6,7 @@
 
 你有 Claude Code / Codex CLI / Gemini CLI，缺可用额度。
 
-在 Share Market 上租一个拼车位，拿到一个 Share URL，填进 CLI 的环境变量就能用。付费位有 12 小时免费试用时长，试着不合适可以换。
+在 Share Market 上租一个拼车位，拿到一个 Share URL，填进 CLI 的环境变量就能用。付费位从你的平台钱包按月扣款，一般先有一段试用（默认 12 小时健康服务时长，不扣钱），试着不合适可以换。
 
 → [租 Share 快速上手](/share-market/quickstart)
 
@@ -15,6 +15,8 @@
 你手上有 Claude / Codex / Gemini 的订阅或 API key，用不满。
 
 在自己的机器上跑 `cc-switch-server`，把账号配好、建 Share、挂到 Share Market 上，设定拼车位价格和限额。**你的 API key 和 OAuth token 始终留在你自己的机器上，加密存储，不上传 Router。**
+
+收入按履约记进 Router 的平台账本，扣平台服务费后沉淀 7 天，再申请 USDT（TRON）提现。
 
 → [Share Owner 快速上手](/provider/quickstart)
 
@@ -48,3 +50,5 @@ Client Market 撮合主机供给：Host Provider 提供机器，Router 自动装
 | Router / Market 运营方 | 站点运营者 | `cc-switch-router` |
 
 买家不需要安装任何东西。Share Owner 和 Host Provider 跑的是同一个程序，区别只在于谁来装、谁来管。
+
+运营方里有一个 **Router Owner**（`CC_SWITCH_ROUTER_OWNER_EMAIL` 指定的账号）：它决定这个 Router 是否启用平台钱包，配置充值渠道、充值维护费和平台服务费，并对供应商提现做线下转账登记。别和 Share Owner 混淆。

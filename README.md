@@ -7,8 +7,8 @@ Client **[cc-switch-server](https://github.com/Xiechengqi/cc-switch-server)** ·
 Router **[cc-switch-router](https://github.com/Xiechengqi/cc-switch-router)**
 
 TokenSwitch 是一组开源工具，让手上有 AI 编程订阅额度的人和想用这些额度的人直接连接：
-Share Owner 把订阅账号做成一个 Share，在上面开出拼车位；买家按天租一个位置，用自己的
-Claude Code / Codex CLI / Gemini CLI 直连。没有代充、没有 API key 转卖、没有平台托管资金。
+Share Owner 把订阅账号做成一个 Share，在上面开出拼车位；买家租一个位置（付费位按月计价），用自己的
+Claude Code / Codex CLI / Gemini CLI 直连。没有代充、没有 API key 转卖；付费统一走 Router 内的平台钱包。
 
 ## 内容在哪
 

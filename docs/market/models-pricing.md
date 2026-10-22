@@ -4,6 +4,6 @@
 >
 > 保留此页只是为了让旧链接不 404。内容不再维护。
 
-按 token 计量的统一定价表已下线。现在每个拼车位由 Share Owner 自定每日 USD 价格，没有官方参考价。见 **[挑选与租用拼车位](/share-market/rent)** 和 **[定价与服务期限](/provider/pricing)**。
+按 token 计量的统一定价表已下线。现在每个拼车位由 Share Owner 自定每月 USD 价格，没有官方参考价。见 **[挑选与租用拼车位](/share-market/rent)** 和 **[定价与服务期限](/provider/pricing)**。
 
 完整的前后对照见 **[已下线功能](/reference/retired)**。

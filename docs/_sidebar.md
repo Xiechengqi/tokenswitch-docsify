@@ -12,7 +12,7 @@
   - [快速开始](/share-market/quickstart)
   - [挑选与租用拼车位](/share-market/rent)
   - [在 CLI 中使用](/share-market/using-cli)
-  - [计费与结算](/share-market/billing)
+  - [钱包与计费](/share-market/billing)
 
 - Share Owner（出 token）
 
@@ -22,8 +22,8 @@
   - [创建 Share](/provider/share)
   - [挂售拼车位](/provider/listing)
   - [定价与服务期限](/provider/pricing)
-  - [市场准入与授信](/provider/access)
-  - [收款与账务](/provider/billing)
+  - [市场准入](/provider/access)
+  - [收入与提现](/provider/billing)
   - [看用量](/provider/dashboard)
 
 - Client Market（出主机 / 租主机）

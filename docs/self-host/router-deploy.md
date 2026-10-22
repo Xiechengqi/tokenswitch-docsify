@@ -44,6 +44,8 @@ CC_SWITCH_ROUTER_RESEND_FROM=noreply@example.com
 - **走 Cloudflare 代理时**，`CC_SWITCH_ROUTER_SSH_PUBLIC_ADDR` 要填**源站 IP:端口** —— Cloudflare 不代理 2222，Client 必须直连源站建 SSH 隧道
 - `CC_SWITCH_ROUTER_RESEND_API_KEY` 不配就发不出验证码，**没人能登录**
 - `CC_SWITCH_ROUTER_RESEND_FROM` 留空时默认 `noreply@{TUNNEL_DOMAIN}`
+- `CC_SWITCH_ROUTER_OWNER_EMAIL` 就是 **Router Owner**：平台钱包的财务模式、充值渠道、费率和提现付款登记只有这个账号能改
+- 没用环境变量配置支付主密钥时，首次启动会在数据目录生成 `market-payment-master-key`（加密支付渠道凭据用），**和数据库分开备份**；库里已有支付凭据而它丢了，凭据就解不开，Router 也会拒绝启动
 
 完整变量表见 [Router 环境变量](/reference/router-env)。
 

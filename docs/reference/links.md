@@ -55,6 +55,7 @@ Router：
 - `ARCHITECTURE.md` — 架构真值来源
 - `README.md` — 完整环境变量表、API 端点分组、部署
 - `PROTOCOL.md` — 协议线格式的真值来源
+- `docs/market-platform-wallet-implementation.md` — 平台钱包、充值渠道、服务费与提现的实现和上线清单
 - `regions` — 区域到域名的映射
 
 Client：
@@ -93,7 +94,7 @@ Client：
 | 文档错漏 | [tokenswitch-docsify issues](https://github.com/Xiechengqi/tokenswitch-docsify/issues) |
 | Client bug（安装、供应商、Share、用量） | [cc-switch-server issues](https://github.com/Xiechengqi/cc-switch-server/issues) |
 | Router bug（市场、账务、隧道、公开面） | [cc-switch-router issues](https://github.com/Xiechengqi/cc-switch-router/issues) |
-| 交易纠纷 | Router 的争议流程，见 [计费与结算](/share-market/billing) |
+| 服务纠纷 | 在租用卡片上「反馈服务问题」，由 Router 管理员复核，见 [钱包与计费](/share-market/billing) |
 
 > 提 issue 时不要粘贴 Token、API Key、SSH 凭据或未脱敏的日志原文。
 

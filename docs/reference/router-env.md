@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | `TUNNEL_DOMAIN` | `0.0.0.0:8787` | 公共 tunnel 域名。必须改成你的真实域名，且该域名要有 `*.域名` 泛解析 |
 | `SSH_PUBLIC_ADDR` | `{TUNNEL_DOMAIN}:{SSH_PORT}` | 下发给 Client 的 SSH 地址。**用 Cloudflare 代理时必须填源站 IP 或 DNS-only 子域 + 端口**，否则 Client 连不上 |
-| `OWNER_EMAIL` | `router@{TUNNEL_DOMAIN}` | Client Market 默认选中的官方 Host Provider 邮箱 |
+| `OWNER_EMAIL` | `router@{TUNNEL_DOMAIN}` | **Router Owner** 邮箱：Client Market 默认选中的官方 Host Provider；也是唯一能管理平台钱包的账号（财务模式、支付渠道、充值维护费、平台服务费、提现付款登记） |
 | `USE_LOCALHOST` | `false` | `false` 时 tunnel URL 用 `https://` |
 | `RESEND_API_KEY` | 空 | 邮箱验证码、Client 生命周期邮件、聊天室邮件都靠它。**不配置就没人能登录** |
 | `RESEND_FROM` | 空 | 发件人。可填裸邮箱或 `TokenSwitch <noreply@example.com>` |
@@ -161,12 +161,21 @@ Client 注册有三层速率桶（来源 / 全局 / 公钥）和三层新身份�
 
 Client 审计日志落在 Router 自有的 JSONL/gzip 文件里，**不进业务数据库**。
 
-## 市场
+## 市场与平台钱包
 
 | 变量 | 默认 | 说明 |
 | --- | --- | --- |
-| `MARKET_USD_CNY_RATE` | `7` | 1 USD 对应 CNY，范围 0.01–100，最多 6 位小数；可热更新。**汇率只用于展示，CNY 不参与记账**，开票时冻结进发票 |
+| `MARKET_PAYMENT_MASTER_KEYS` | 空 | 支付渠道凭据（DujiaoPay API / Webhook 密钥）加密主密钥的**版本环**，格式 `"2:<key>,1:<key>"`，每个 key 为 32 字节（64 位 hex 或 base64）。新凭据用最高版本加密，旧版本只用来解密。轮换：加一个新版本 → 在 Settings 的支付渠道面板重新加密全部凭据 → 再去掉旧版本 |
+| `MARKET_PAYMENT_MASTER_KEY` | 空 | 单个主密钥，作为版本 1。两个变量都没配时，用数据目录下的 `market-payment-master-key` 文件 |
+| `MARKET_SUSPENDED_TERMINATE_DAYS` | `7` | 平台钱包服务因余额不足暂停后，第几天进入清理终止，范围 1–90；第 5 天会先提醒 |
+| `MARKET_USD_CNY_RATE` | `7` | **只是回退值。**Router 每 15 分钟从 `https://api.exchangerate.fun/latest` 获取 USD/CNY，校验后持久化；只有还没成功获取过时才用这个值。不再能在 Settings 修改，也不再用于开具人民币账单。**CNY 只是近似显示，不参与记账** |
 | `IP_INTEL_ENDPOINTS` | 内置三个 `http://` 源站 | Client Market 主机 IP 情报服务 |
+
+> ⚠️ **备份支付主密钥**：`market-payment-master-key` 只在库里还没有任何支付凭据时自动生成（权限 `0600`）。库里已有支付凭据而主密钥缺失时，**Router 拒绝启动**，不会悄悄生成新密钥；启动时解不开的渠道会被自动关闭并告警。主密钥要和数据库**分开**备份。
+
+`BINANCE_*` 系列（如 `BINANCE_AUTO_SETTLEMENT_MODE`、`BINANCE_SOCKS_PROXY_URL`、`BINANCE_MASTER_KEY`）只服务旧的供应商直收轨道（币安自动到账），平台钱包不用它们。平台钱包启用后，币安自动到账的写接口返回 `410 Gone`。
+
+平台钱包的其余设置（财务模式、充值渠道、维护费、转账限额、平台服务费）不走环境变量，由 Router Owner 在 Settings 的「平台钱包」面板里配置。
 
 > ⚠️ **隐私警告**：`IP_INTEL_ENDPOINTS` 会收到**每一台登记主机的 IP**。应由 Router 运维方自建，或交给可信任全量主机清单的一方。缺少 scheme 时按 `https://` 处理；仍用 `http://` 时启动会打印告警。结果缓存 6 小时。
 

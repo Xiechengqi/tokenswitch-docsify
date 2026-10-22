@@ -117,7 +117,7 @@ Client 侧生效上限取 `min(Client 本地配置, Router 声明值)`，所以�
 | `401 missing-router-api-token` | 没带 Token | 检查环境变量是否真的导出到了 CLI 进程 |
 | `401 invalid-router-api-token` | Token 无效或已重置 | 到 `/account/api-keys` 重新取 |
 | `401` 空正文 | 上下文验签失败（时钟偏差等） | 校准本机时间；持续出现就联系 Owner |
-| `403` | 准入不通过 | 到 `/account/rentals` 看租约是否还有效 |
+| `403` | 准入不通过 | 到 Share Market「我的租用」看租约是否还有效、是否因余额不足被暂停 |
 | `413` | 请求体超限 | 减小上下文或附件 |
 | `503 connection-lost-cached` | Owner 的机器离线 | 到市场页看在线状态，等或换位子 |
 | 429 类错误 | 撞到并发或 Token 限额 | 看 `/account/consumer-usage` |
@@ -127,5 +127,5 @@ Client 侧生效上限取 `min(Client 本地配置, Router 声明值)`，所以�
 ## 延伸阅读
 
 - [挑位子和租用](/share-market/rent)
-- [计费与付款](/share-market/billing)
+- [钱包与计费](/share-market/billing)
 - [常见问题](/reference/faq)

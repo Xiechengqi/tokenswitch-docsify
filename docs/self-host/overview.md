@@ -46,7 +46,7 @@ Turso 模式**不启用 offline writes**：Turso 不可达时写操作返回 `50
 
 ## 单区域还是多区域
 
-公共部署有四个区域，各自独立部署一套 Router，**用户、Share、账务完全不互通**。
+公共部署有四个区域，各自独立部署一套 Router，**用户、Share、钱包完全不互通**。
 
 自部署通常一个区域就够。仓库根部的 `regions` 文件声明区域到域名的映射，经 `GET /v1/regions` 暴露。
 
@@ -55,16 +55,17 @@ Turso 模式**不启用 offline writes**：Turso 不可达时写操作返回 `50
 自部署意味着你就是 Router 管理员：
 
 - **邮件送达** —— 配 Resend、配 SPF/DKIM，验证码发不出去谁都登不进来
-- **数据库备份** —— 业务库里有全部用户、Share、账务和准入数据
+- **数据库备份** —— 业务库里有全部用户、Share、准入数据和平台钱包账本
+- **支付主密钥备份** —— 数据目录下的 `market-payment-master-key`（或 `CC_SWITCH_ROUTER_MARKET_PAYMENT_MASTER_KEY(S)`）要和数据库**分开**备份。库里已有支付凭据而主密钥缺失时，Router 拒绝启动
 - **时钟准确** —— ingress context 有 ±30s/+5s 的新鲜度窗口，时钟飘了全站请求失败。Router 内建时钟监控（只观测和告警，**不会修改系统时间**）
-- **市场争议裁决** —— 账单争议由 Router 管理员裁决，管理员可作废账单
-- **汇率维护** —— `CC_SWITCH_ROUTER_MARKET_USD_CNY_RATE`，默认 7
+- **平台钱包（要收费的话）** —— 你就是 Router Owner（`CC_SWITCH_ROUTER_OWNER_EMAIL`）：在 Settings 配置充值渠道（首个为 DujiaoPay）、充值维护费和 Provider 平台服务费；先在影子模式用真实商户完成一笔收款验收，再批准切换到启用（单向，不能退回）；之后审核 Provider 提现、线下转 USDT（TRON）并登记交易 ID，处理服务争议和待核对的充值
+- **汇率** —— 不用手工维护：Router 每 15 分钟自动获取 USD/CNY。`CC_SWITCH_ROUTER_MARKET_USD_CNY_RATE` 只是还没成功获取过时的回退值
 
 ## 管理入口
 
 部署完成后，Router 管理员有两个页面：
 
-- `/settings` —— 受管环境变量，按 7 个配置域组织（General & Display、Connectivity、Data & Lifecycle、Identity & Security、Notifications、Observability、Marketplace）
+- `/settings` —— 受管环境变量，按 7 个配置域组织（General & Display、Connectivity、Data & Lifecycle、Identity & Security、Notifications、Observability、Marketplace）。Marketplace 里另有「平台钱包」面板，财务配置只有 Router Owner 能改
 - `/operations` —— 版本与服务操作、Router 日志、通知投递历史、管理员审计
 
 `.env` 是配置的唯一权威来源，**启动时会覆盖进程中预先存在的同名变量**。全部字段都能通过 Web 改。Secret 只返回「是否已配置」，API 从不返回明文。

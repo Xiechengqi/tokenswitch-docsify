@@ -16,13 +16,35 @@
 
 **替代**：Router 内建的 [Share Market](/provider/listing)，卖固定拼车位而不是 token 计量。
 
-## 抽成与提现
+## Token Market 的抽成与 Gate.io 提现
 
 **状态：完全下线。**
 
-旧模型：平台抽 10% + 5%，供应商通过 Gate.io 提现，系统维护一本 `ledger`（`user_cash` / `user_reserved` / `client_payable` / `payout_reserved` / `fee_revenue`）。
+旧模型：平台抽 10% + 5%，供应商通过 Gate.io 提现，系统维护一本 `ledger`（`user_cash` / `user_reserved` / `client_payable` / `payout_reserved` / `fee_revenue`）。这些表随 Token Market 一起被物理删除。
 
-**替代**：按「买家 × 供应商」聚合的 [USD 赊账账户](/share-market/billing)。平台**不经手资金、不抽成**，买家线下付款并声明，供应商确认到账。
+**替代**：先被下面的「供应商直收」取代，现在是 Router 内建的**平台钱包** —— 一套重新设计的账本：买家充值时付维护费（默认 5%），供应商从已履约收入里付平台服务费（默认 10%），提现是 USDT（TRON）、由 Router Owner 审核后线下转账，不再经过 Gate.io。见 [钱包与计费](/share-market/billing) 和 [收入与提现](/provider/billing)。
+
+## 供应商直收：赊账、预存、账单与线下付款
+
+**状态：被平台钱包取代。** 一个 Router 的 Owner 启用平台钱包之前，付费拼车位仍走这条轨道（Client Market 的新付费主机此时不开放购买）；启用之后它只用来了结已有的账，写操作返回 `410 Gone`。
+
+旧模型（2026-08 的文档里叫「赊账账户」）：
+
+- 按「买家 × 供应商」聚合一本 USD 账：按天计价的付费位走后付费赊账（私有额度 / 公共额度，有限或无限），月租走买家对该供应商的预存
+- 按天计价的付费位：前 12 小时健康时长试用，之后按健康服务秒数累计日费；有限额度用到 80% 预警，用满、主动清账或最后一个服务结束时合并出账，并暂停相关服务
+- 出账冻结供应商当时的收款方式与联系方式；买家线下付款并声明，供应商确认到账；逾期会限制继续赊账；供应商可以永久关闭赊账关系
+- 可选的币安（Binance）自动到账：买家向账单上供应商的币安 UID 转 USDT，Router 用供应商提供的只读 API Key 按唯一精确金额自动识别
+- 汇率由运营方手工设置（默认 1 USD : 7 CNY），出账时冻结进账单
+
+现在：
+
+- 财务模式为 `disabled` / `shadow` 时，这条轨道仍在，用来处理旧挂牌和旧合同；`shadow` 只多出 Router Owner 的测试充值
+- 切到 `enabled`（单向，不可回退）后：旧的账单、收款资料、币安自动到账和供应商授信的写接口统一返回 **`410 Gone`**；在另一种模式下发布的付费挂牌要由供应商重新发布才能被租
+- Web 界面已经围绕平台钱包：`/account/billing` 跳到 `/account/wallet/`，`/account/payments`、`/account/market-access`、`/account/market-readiness` 跳到 `/account/provider-settings/`
+- 新挂牌按日历月计价；按天计价只为已有挂牌和合同保留
+- 汇率改为每 15 分钟自动获取，`CC_SWITCH_ROUTER_MARKET_USD_CNY_RATE` 只是还没成功获取过时的回退值
+
+**替代**：[钱包与计费](/share-market/billing)（买家）和 [收入与提现](/provider/billing)（供应商）。
 
 ## 市场签发的 API Key
 
@@ -86,7 +108,7 @@ camelCase 和 snake_case 两套写法都 **fail-closed**。它们不会被静默
 
 旧模型：Share 可以按「官方价格的百分之多少」定价，还能按 app 分别设。
 
-**替代**：报价只属于 [listing / seat](/provider/pricing)，每日 USD 价格由 Owner 自定，没有任何官方参考价。
+**替代**：报价只属于 [listing / seat](/provider/pricing)，每月 USD 价格由 Owner 自定，没有任何官方参考价。
 
 ## `shared_with_emails` 输入框
 
@@ -111,11 +133,13 @@ camelCase 和 snake_case 两套写法都 **fail-closed**。它们不会被静默
 | `cc-switch` 桌面应用 | `cc-switch-server`（Rust 单二进制 + Web UI） |
 | `cc-switch-market` 独立服务 | Router 内建 Share Market |
 | 市场签发的 `sk-...` key | Router 用户 API Token |
-| 充值 + 余额 + 抽成 + 提现 | USD 赊账 + 线下付款 + 供应商确认 |
-| 按 token 计量计费 | 按拼车位每日价格 + 健康服务时长 |
+| Token Market 充值 + 余额 + 抽成 + Gate.io 提现 | 平台钱包：充值 + 维护费，平台服务费，USDT（TRON）提现由 Router Owner 线下转账 |
+| USD 赊账 + 线下付款 + 供应商确认（供应商直收） | 平台钱包（Owner 启用后） |
+| 按 token 计量计费 | 按拼车位月价，付费位先按健康服务时长试用 |
+| 按天计价、按健康服务秒数计费 | 按日历月计价（按天只为已有挂牌和合同保留） |
 | `for_sale` / `shared_with_emails` / `acl` | `freeAccess` / `userGrants` |
-| 官方价格百分比 | Owner 自定每日 USD 价格 |
-| `ledger` 五个余额字段 | 按买家 × 供应商聚合的赊账账户 |
+| 官方价格百分比 | Owner 自定每月 USD 价格 |
+| `ledger` 五个余额字段 | 平台钱包的 USD 复式账本 |
 
 ## 延伸阅读
 

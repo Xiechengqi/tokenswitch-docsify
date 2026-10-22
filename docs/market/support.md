@@ -4,6 +4,6 @@
 >
 > 保留此页只是为了让旧链接不 404。内容不再维护。
 
-市场工单系统已下线。现在：交易纠纷走 Router 的争议流程（见 **[计费与结算](/share-market/billing)**），软件缺陷去对应仓库 issues（见 **[相关链接](/reference/links)**）。
+市场工单系统已下线。现在：服务纠纷走 Router 的服务争议流程（见 **[钱包与计费](/share-market/billing)**），软件缺陷去对应仓库 issues（见 **[相关链接](/reference/links)**）。
 
 完整的前后对照见 **[已下线功能](/reference/retired)**。

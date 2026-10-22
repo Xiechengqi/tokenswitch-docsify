@@ -29,7 +29,7 @@ Rust 单二进制，部署在公网。单进程三个职责：
 
 Router **不存任何上游 API key 明文**。
 
-内建两个市场，共用同一套隧道、Share descriptor、准入与账务机制：
+内建两个市场，共用同一套隧道、Share descriptor、准入机制和平台钱包：
 
 - **Share Market** —— 固定拼车位租用
 - **Client Market** —— 主机供给
@@ -72,12 +72,13 @@ Router 的 Clients 页可以用 iframe 弹窗打开某个 Client 自己的 Web �
 Share Owner 在 Router 的 Share Market 页面通过「添加 Share」选择自己当前 active、尚未挂售的 Share，创建最多 **20 个拼车位**。每个拼车位独立配置：
 
 - 用户 Token 限额与并发限额
-- 每日价格（留空 = 免费位）
-- 服务期限（1–365 天固定期限，或无固定期限）
+- 每月价格（USD，留空 = 免费位）
+- 付费位的试用：免费试用时间（默认 12 小时健康服务时长）与试用 Token 额度（默认 100 万）
+- 免费位的服务期限（1–365 天固定期限，或无固定期限）；付费位按日历月续，没有固定期限
 
 Token 限额留空表示不限额；设置限额后才能选择重置周期（累计不重置 / 每天 / 自然周 / 每 7 天 / 自然月 / 每 30 天）。Token 重置周期与服务期限相互独立。
 
-固定期限从**买家确认租用成功时**开始，绝对到期时间同时冻结到 Router 的 Subscription 和 Client 的 grant policy。授权延迟或账单暂停**不会顺延**，到期后不恢复服务。
+固定期限从**授权首次在 Client 上生效时**开始：Router 只下发相对期限，Client 应用授权时写入绝对到期时间，Router 核对后冻结到 Subscription。授权下发前的等待不消耗期限，计费暂停**不会顺延**，到期后不恢复服务。
 
 租用成功后，Router 通过 **pending share edit** 在 Client 上创建由 `routerShareMarket` 管理的授权条目。普通 Share 编辑不能修改或删除这类条目。
 
@@ -97,21 +98,36 @@ idle ──► locked ──► allocated ──► draining ──► idle
 
 **重要边界**：首次开通完成后，Router **不会**因为 tunnel 离线而通过 SSH 启动或重启远端 Client。安装的 systemd unit 使用 `Restart=no` 且不开机自启，OpenRC 服务不配置 respawn。Router 只记录 `online` / `reconnecting` / `offline` / `disabled` 状态并告警。**Client 进程生命周期由 Client owner 负责。**
 
-## 账务
+## 钱：平台钱包
 
-付费 Share 与付费 Client Host **共用**按「买家 + 供应商」聚合的 USD 赊账账户：
+和钱有关的逻辑**只在 Router 里**。Client 只统计 token、状态和延迟，执行 Router 下发的授权，不碰钱。
+
+付费 Share 与付费 Client Host **共用同一个平台钱包**：每个 Router 用户一个 USD 钱包，两个市场、所有供应商共用，用整数复式账本记账。
 
 ```text
-授权服务 → 前 12 小时健康时长不计费
-        → 按 Router 观测到的健康服务区间累计，未知或不可用时间不计费
-        → 有限额度用到 80% 时双方预警
-        → 用满 / 主动清账 / 最后一个服务结束 → 合并账单，暂停相关服务
-        → 线下付款 + 买家声明 → 供应商确认到账 → 恢复服务
+买家充值（Router 内置支付渠道，首个为 DujiaoPay；另付维护费，默认 5%）
+ → 报价（不冻结）→ 确认（冻结）→ 授权下发 / 主机开通成功后扣款
+ → 试用（付费位默认 12 小时健康服务时长，不扣钱）
+ → 按日历月扣款，可选自动续费；余额不足暂停服务，默认第 7 天终止
+ → 服务可用的时段计入 Provider 收入（平台服务费默认 10%），不可用的时段退回买家钱包
+ → 收入沉淀 7 天 → Provider 申请 USDT（TRON）提现 → Router Owner 审核后线下转账
 ```
 
-无限额度只接受主动清账。出账时会把供应商当时的收款方式和联系方式**冻结到该账单**，避免后续修改资料改变付款依据。供应商可随时永久关闭对某个买方的赊账关系，清账或作废后也不恢复。
+余额不能提现，但可以免费转给同一 Router 上的其他用户。USD 是唯一记账货币，人民币只是近似显示。
 
-Provider 租用自己的付费 Host 时按免费处理，不会形成自债务。
+### 财务模式
+
+平台钱包由 Router Owner（`CC_SWITCH_ROUTER_OWNER_EMAIL`）按部署单独启用：
+
+| 模式 | 含义 |
+| --- | --- |
+| `disabled` | 新部署的默认值。付费挂牌仍在旧的供应商直收轨道上 |
+| `shadow` | 付费挂牌仍在旧轨道上；只有 Router Owner 能做测试充值，用于真实商户验收 |
+| `enabled` | Owner 完成真实收款验收、通过 Owner 接口批准切换后才能进入，**单向不可回退**。新的付费挂牌走平台钱包；旧的供应商直收写接口返回 `410 Gone`，供应商授信退役；在另一种模式下发布的付费挂牌要由供应商重新发布 |
+
+Web 界面已经围绕平台钱包设计，账户页里旧的账单与收款资料入口都会跳到平台余额或 Provider 设置。切换之前，付费拼车位仍按旧的「买家 × 供应商」预存与授信结算（在租用弹窗里完成供应商预存），Client Market 的新付费主机不开放购买；切换之后，旧的赊账 / 预存 / 账单只用来了结已有义务，见 [已下线功能](/reference/retired)。
+
+Provider 租用自己的付费 Host 时按免费处理。
 
 ## Gateway：未来的容量适配层
 
@@ -121,7 +137,7 @@ Provider 租用自己的付费 Host 时按免费处理，不会形成自债务�
 
 ## 多区域与联邦
 
-仓库根部的 `regions` 文件声明区域到域名的映射，当前为 `japan` / `singapore` / `hongkong` / `usa`，经 `GET /v1/regions` 暴露。每个区域独立部署一套 Router，各自的用户、Share 和账务互不相通。
+仓库根部的 `regions` 文件声明区域到域名的映射，当前为 `japan` / `singapore` / `hongkong` / `usa`，经 `GET /v1/regions` 暴露。每个区域独立部署一套 Router，各自的用户、Share 和钱包互不相通。
 
 ## 部署形态
 
