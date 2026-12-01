@@ -25,7 +25,7 @@ wildcard DNS 是硬要求：每个 Share 和每个 Client 都占一个子域名�
 
 ## Router 是什么
 
-`cc-switch-router` 是单个 Rust 二进制，一个进程三个职责：
+`tokenswitch-router` 是单个 Rust 二进制，一个进程三个职责：
 
 - **HTTP**（默认 `0.0.0.0:80`）—— API + 基于 Host 子域名的反向代理 + 内嵌前端，共用同一端口
 - **SSH**（默认 `0.0.0.0:2222`）—— 基于 `russh` 的反向端口转发，一次性密码认证
@@ -37,7 +37,7 @@ wildcard DNS 是硬要求：每个 Share 和每个 Client 都占一个子域名�
 
 | 模式 | 适用 |
 | --- | --- |
-| `local`（默认） | 单机部署。libSQL 文件在 `$HOME/.cc-switch-router/cc-switch-router.db` |
+| `local`（默认） | 单机部署。libSQL 文件在 `$HOME/.tokenswitch-router/tokenswitch-router.db` |
 | `turso` | 需要托管数据库或多实例读。用 Embedded Replica：读本地副本，写委派给 Turso primary |
 
 Turso 模式**不启用 offline writes**：Turso 不可达时写操作返回 `503 DATABASE_UNAVAILABLE`，`/v1/healthz` 同时返回 `503`。远端恢复后自动恢复健康。
@@ -56,10 +56,10 @@ Turso 模式**不启用 offline writes**：Turso 不可达时写操作返回 `50
 
 - **邮件送达** —— 配 Resend、配 SPF/DKIM，验证码发不出去谁都登不进来
 - **数据库备份** —— 业务库里有全部用户、Share、准入数据和平台钱包账本
-- **支付主密钥备份** —— 数据目录下的 `market-payment-master-key`（或 `CC_SWITCH_ROUTER_MARKET_PAYMENT_MASTER_KEY(S)`）要和数据库**分开**备份。库里已有支付凭据而主密钥缺失时，Router 拒绝启动
+- **支付主密钥备份** —— 数据目录下的 `market-payment-master-key`（或 `TOKENSWITCH_ROUTER_MARKET_PAYMENT_MASTER_KEY(S)`）要和数据库**分开**备份。库里已有支付凭据而主密钥缺失时，Router 拒绝启动
 - **时钟准确** —— ingress context 有 ±30s/+5s 的新鲜度窗口，时钟飘了全站请求失败。Router 内建时钟监控（只观测和告警，**不会修改系统时间**）
-- **平台钱包（要收费的话）** —— 你就是 Router Owner（`CC_SWITCH_ROUTER_OWNER_EMAIL`）：在 Settings 配置充值渠道（首个为 DujiaoPay）、充值维护费和 Provider 平台服务费；先在影子模式用真实商户完成一笔收款验收，再批准切换到启用（单向，不能退回）；之后审核 Provider 提现、线下转 USDT（TRON）并登记交易 ID，处理服务争议和待核对的充值
-- **汇率** —— 不用手工维护：Router 每 15 分钟自动获取 USD/CNY。`CC_SWITCH_ROUTER_MARKET_USD_CNY_RATE` 只是还没成功获取过时的回退值
+- **平台钱包（要收费的话）** —— 你就是 Router Owner（`TOKENSWITCH_ROUTER_OWNER_EMAIL`）：在 Settings 配置充值渠道（首个为 DujiaoPay）、充值维护费和 Provider 平台服务费；先在影子模式用真实商户完成一笔收款验收，再批准切换到启用（单向，不能退回）；之后审核 Provider 提现、线下转 USDT（TRON）并登记交易 ID，处理服务争议和待核对的充值
+- **汇率** —— 不用手工维护：Router 每 15 分钟自动获取 USD/CNY。`TOKENSWITCH_ROUTER_MARKET_USD_CNY_RATE` 只是还没成功获取过时的回退值
 
 ## 管理入口
 

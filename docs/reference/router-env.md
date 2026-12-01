@@ -1,12 +1,12 @@
 # Router 环境变量
 
-> 这一页是**常用项速查**。完整清单以 `cc-switch-router` 仓库 `README.md` 的环境变量表为准 —— 那里是唯一真值来源，本页只做导读和取值建议。
+> 这一页是**常用项速查**。完整清单以 `tokenswitch-router` 仓库 `README.md` 的环境变量表为准 —— 那里是唯一真值来源，本页只做导读和取值建议。
 
-配置文件位置：`$HOME/.cc-switch-router/.env`。
+配置文件位置：`$HOME/.tokenswitch-router/.env`。
 
 **重要**：Router 首次启动时若该文件不存在会自动生成一份带默认值的 `.env`；并且该文件中的值**会覆盖进程已有的环境变量**。想用外部环境变量注入配置，必须先确认 `.env` 里没有同名项。
 
-前缀统一为 `CC_SWITCH_ROUTER_`。下表省略前缀。
+前缀统一为 `TOKENSWITCH_ROUTER_`。下表省略前缀。
 
 ## 必改项
 
@@ -31,18 +31,18 @@
 | 变量 | 默认 | 说明 |
 | --- | --- | --- |
 | `DB_MODE` | `local` | `local`（本地 libSQL 文件）或 `turso`（Embedded Replica） |
-| `DB_PATH` | `$HOME/.cc-switch-router/cc-switch-router.db` | local 模式的库文件，或 turso 模式的副本文件。**当前实例独占，不能多进程共享** |
+| `DB_PATH` | `$HOME/.tokenswitch-router/tokenswitch-router.db` | local 模式的库文件，或 turso 模式的副本文件。**当前实例独占，不能多进程共享** |
 | `TURSO_URL` | 空 | turso 模式必填。不得携带凭据、query 或 fragment |
 | `TURSO_AUTH_TOKEN` | 空 | turso 模式必填。Settings API 只返回「是否已配置」，不回传明文 |
 | `DB_SYNC_INTERVAL_SECS` | `60` | Embedded Replica 拉取周期，范围 1–3600 |
-| `METRICS_DB_PATH` | `$HOME/.cc-switch-router/cc-switch-router-metrics.db` | 独立本地 metrics 库，**不会同步到 Turso** |
-| `DATA_DIR` | `$HOME/.cc-switch-router` | Router 自有本地文件（图片结果、SSH known_hosts 等） |
+| `METRICS_DB_PATH` | `$HOME/.tokenswitch-router/tokenswitch-router-metrics.db` | 独立本地 metrics 库，**不会同步到 Turso** |
+| `DATA_DIR` | `$HOME/.tokenswitch-router` | Router 自有本地文件（图片结果、SSH known_hosts 等） |
 
 > turso 模式没有离线写能力。数据库不可达时写操作返回 `503 DATABASE_UNAVAILABLE`，`/v1/healthz` 也返回 503。
 
 ## 请求体上限
 
-三档，都会随每个转发请求声明给 Client（`x-cc-switch-ingress-body-limit`），Client 取 `min(本地上限, 声明值)`。新版 Client 本地默认已是范围上限，通常只调这里即可。
+三档，都会随每个转发请求声明给 Client（`x-tokenswitch-ingress-body-limit`），Client 取 `min(本地上限, 声明值)`。新版 Client 本地默认已是范围上限，通常只调这里即可。
 
 | 变量 | 默认 | 范围 | 覆盖端点 |
 | --- | --- | --- | --- |

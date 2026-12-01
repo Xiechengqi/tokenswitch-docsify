@@ -4,7 +4,7 @@
 
 ## Installation
 
-一个 `cc-switch-server` 实例在 Router 上的注册身份。Client 首次启动并填入 Router API base 后完成 `register → owner bind → client tunnel claim`，此后这台机器就有了稳定的 installation 身份和一个可选的 client 子域名。
+一个 `tokenswitch-client` 实例在 Router 上的注册身份。Client 首次启动并填入 Router API base 后完成 `register → owner bind → client tunnel claim`，此后这台机器就有了稳定的 installation 身份和一个可选的 client 子域名。
 
 ## Client tunnel / Share tunnel
 

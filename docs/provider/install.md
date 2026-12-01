@@ -1,8 +1,8 @@
 # 安装 Client
 
-Client 是 `cc-switch-server` —— 一个 Rust 单二进制，内嵌 Web 管理界面，没有桌面依赖。
+Client 是 `tokenswitch-client` —— 一个 Rust 单二进制，内嵌 Web 管理界面，没有桌面依赖。
 
-> 早期版本用的是 Tauri 桌面应用 `cc-switch`。它**已经退役**，现在只作为 Provider 预设的审计基线保留。见 [已下线功能](/reference/retired)。
+> 早期版本用的是 Tauri 桌面应用。它**已经退役**，现在只作为 Provider 预设的审计基线保留。见 [已下线功能](/reference/retired)。
 
 ## 环境要求
 
@@ -14,7 +14,7 @@ Client 是 `cc-switch-server` —— 一个 Rust 单二进制，内嵌 Web 管�
 
 ```bash
 curl -fsSL -o install-client.sh \
-  https://raw.githubusercontent.com/Xiechengqi/cc-switch-router/master/install-client.sh
+  https://raw.githubusercontent.com/Xiechengqi/tokenswitch-router/master/install-client.sh
 
 printf '%s\n' "你的Web密码" | bash install-client.sh \
   https://jptokenswitch.cc \
@@ -34,7 +34,7 @@ printf '%s\n' "你的Web密码" | bash install-client.sh \
 
 > 密码务必用 `--password-stdin`。脚本也支持把密码当第三个参数传，但那会把它留在进程参数和 shell 历史里。
 
-脚本会：下载对应架构的二进制到 `/usr/local/bin/cc-switch-server` → 初始化配置 → 注册到 Router → 启动一次进程。
+脚本会：下载对应架构的二进制到 `/usr/local/bin/tokenswitch-client` → 初始化配置 → 注册到 Router → 启动一次进程。
 
 ## 服务不会自动重启
 
@@ -49,10 +49,10 @@ printf '%s\n' "你的Web密码" | bash install-client.sh \
 想要开机自启和崩溃重启，自己改：
 
 ```bash
-sudo systemctl enable cc-switch-server
-sudo sed -i 's/^Restart=no$/Restart=always/' /etc/systemd/system/cc-switch-server.service
+sudo systemctl enable tokenswitch-client
+sudo sed -i 's/^Restart=no$/Restart=always/' /etc/systemd/system/tokenswitch-client.service
 sudo systemctl daemon-reload
-sudo systemctl restart cc-switch-server
+sudo systemctl restart tokenswitch-client
 ```
 
 ## 手工安装
@@ -61,17 +61,17 @@ sudo systemctl restart cc-switch-server
 
 ```bash
 # amd64
-curl -fsSL -o /usr/local/bin/cc-switch-server \
-  https://github.com/Xiechengqi/cc-switch-server/releases/download/latest/cc-switch-server-linux-amd64
-# arm64 换成 cc-switch-server-linux-arm64
-chmod +x /usr/local/bin/cc-switch-server
+curl -fsSL -o /usr/local/bin/tokenswitch-client \
+  https://github.com/Xiechengqi/tokenswitch-client/releases/download/latest/tokenswitch-client-linux-amd64
+# arm64 换成 tokenswitch-client-linux-arm64
+chmod +x /usr/local/bin/tokenswitch-client
 
-cc-switch-server init \
+tokenswitch-client init \
   --owner-email you@example.com \
   --router-url https://jptokenswitch.cc \
   --password '你的Web密码'
 
-cc-switch-server --host 0.0.0.0 --port 15721
+tokenswitch-client --host 0.0.0.0 --port 15721
 ```
 
 也可以完全通过 HTTP 初始化（首次 setup 前不需要鉴权）：
@@ -89,7 +89,7 @@ curl -fsS -X POST http://127.0.0.1:15721/api/setup/bootstrap \
 
 ## 数据存哪
 
-默认 `~/.cc-switch-server/`（可用 `--config-dir` 或 `CC_SWITCH_SERVER_CONFIG_DIR` 改）。
+默认 `~/.tokenswitch-client/`（可用 `--config-dir` 或 `TOKENSWITCH_CLIENT_CONFIG_DIR` 改）。
 
 | 文件 | 内容 |
 | --- | --- |
@@ -129,9 +129,9 @@ curl -s http://127.0.0.1:15721/version
 诊断命令（只读本地配置，不启动 HTTP）：
 
 ```bash
-cc-switch-server config validate
-cc-switch-server doctor
-cc-switch-server doctor --check-port
+tokenswitch-client config validate
+tokenswitch-client doctor
+tokenswitch-client doctor --check-port
 ```
 
 `config print` 输出脱敏摘要，**不会**打印密码哈希、Router 私钥 / control secret 或任何 provider / account token。
@@ -141,10 +141,10 @@ cc-switch-server doctor --check-port
 Client 支持自升级；也可以手工换二进制：
 
 ```bash
-sudo systemctl stop cc-switch-server
-sudo curl -fsSL -o /usr/local/bin/cc-switch-server <release-url>
-sudo chmod +x /usr/local/bin/cc-switch-server
-sudo systemctl start cc-switch-server
+sudo systemctl stop tokenswitch-client
+sudo curl -fsSL -o /usr/local/bin/tokenswitch-client <release-url>
+sudo chmod +x /usr/local/bin/tokenswitch-client
+sudo systemctl start tokenswitch-client
 ```
 
 数据目录不受影响。

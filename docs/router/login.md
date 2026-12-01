@@ -14,10 +14,10 @@ Router 没有密码，只用邮箱验证码。邮件通过 Resend 发送。
 
 | 项 | 默认值 | 环境变量 |
 | --- | --- | --- |
-| 验证码有效期 | 300 秒 | `CC_SWITCH_ROUTER_AUTH_CODE_TTL_SECS` |
-| 发码冷却 | 60 秒 | `CC_SWITCH_ROUTER_AUTH_CODE_COOLDOWN_SECS` |
-| Access token | 1800 秒（30 分钟） | `CC_SWITCH_ROUTER_AUTH_SESSION_TTL_SECS` |
-| Refresh token | 2592000 秒（30 天） | `CC_SWITCH_ROUTER_AUTH_REFRESH_TTL_SECS` |
+| 验证码有效期 | 300 秒 | `TOKENSWITCH_ROUTER_AUTH_CODE_TTL_SECS` |
+| 发码冷却 | 60 秒 | `TOKENSWITCH_ROUTER_AUTH_CODE_COOLDOWN_SECS` |
+| Access token | 1800 秒（30 分钟） | `TOKENSWITCH_ROUTER_AUTH_SESSION_TTL_SECS` |
+| Refresh token | 2592000 秒（30 天） | `TOKENSWITCH_ROUTER_AUTH_REFRESH_TTL_SECS` |
 
 Access token 过期后用 refresh token 自动续，30 天内不用重新收验证码。
 
@@ -27,10 +27,10 @@ Access token 过期后用 refresh token 自动续，30 天内不用重新收验�
 
 | 维度 | 默认上限 | 环境变量 |
 | --- | --- | --- |
-| 单邮箱每小时发码 | 30 | `CC_SWITCH_ROUTER_AUTH_EMAIL_HOURLY_LIMIT` |
-| 单 IP 每小时发码 | 20 | `CC_SWITCH_ROUTER_AUTH_IP_HOURLY_LIMIT` |
-| 单来源每小时发码 | 10 | `CC_SWITCH_ROUTER_AUTH_SOURCE_HOURLY_LIMIT` |
-| 单挑战最多输错 | 5 次 | `CC_SWITCH_ROUTER_AUTH_MAX_VERIFY_ATTEMPTS` |
+| 单邮箱每小时发码 | 30 | `TOKENSWITCH_ROUTER_AUTH_EMAIL_HOURLY_LIMIT` |
+| 单 IP 每小时发码 | 20 | `TOKENSWITCH_ROUTER_AUTH_IP_HOURLY_LIMIT` |
+| 单来源每小时发码 | 10 | `TOKENSWITCH_ROUTER_AUTH_SOURCE_HOURLY_LIMIT` |
+| 单挑战最多输错 | 5 次 | `TOKENSWITCH_ROUTER_AUTH_MAX_VERIFY_ATTEMPTS` |
 
 另外还有一层通用的认证滥用防护：**10 分钟内 10 次失败 → 封禁 1 小时**。
 

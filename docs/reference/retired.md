@@ -2,11 +2,11 @@
 
 如果你读过旧文档、旧 README 或旧的博客帖子，这一页告诉你哪些东西已经不存在了。
 
-## 独立 Token Market（`cc-switch-market`）
+## 独立 Token Market 服务
 
 **状态：完全下线。**
 
-早期系统是四个组件：`cc-switch` 桌面客户端 + Router + Token Market + Share Market。Token Market 是一个独立服务，卖 API key、管理余额、按 token 计价结算。
+早期系统是四个组件：Tauri 桌面客户端 + Router + Token Market + Share Market。Token Market 是一个独立服务，卖 API key、管理余额、按 token 计价结算。
 
 现在：
 
@@ -42,7 +42,7 @@
 - 切到 `enabled`（单向，不可回退）后：旧的账单、收款资料、币安自动到账和供应商授信的写接口统一返回 **`410 Gone`**；在另一种模式下发布的付费挂牌要由供应商重新发布才能被租
 - Web 界面已经围绕平台钱包：`/account/billing` 跳到 `/account/wallet/`，`/account/payments`、`/account/market-access`、`/account/market-readiness` 跳到 `/account/provider-settings/`
 - 新挂牌按日历月计价；按天计价只为已有挂牌和合同保留
-- 汇率改为每 15 分钟自动获取，`CC_SWITCH_ROUTER_MARKET_USD_CNY_RATE` 只是还没成功获取过时的回退值
+- 汇率改为每 15 分钟自动获取，`TOKENSWITCH_ROUTER_MARKET_USD_CNY_RATE` 只是还没成功获取过时的回退值
 
 **替代**：[钱包与计费](/share-market/billing)（买家）和 [收入与提现](/provider/billing)（供应商）。
 
@@ -54,21 +54,21 @@
 
 **替代**：Router 用户 API Token（`/account/api-keys`），一个 Token 走遍你有权访问的所有 Share，scope 是 `share:invoke`。
 
-## Tauri 桌面客户端（`cc-switch`）
+## Tauri 桌面客户端
 
 **状态：不再是客户端。**
 
-`cc-switch` 是一个 Tauri 2 桌面应用，跨平台安装包，用 SQLite 存供应商配置，能一键切换 Claude Code 的 provider。
+它是一个 Tauri 2 桌面应用，跨平台安装包，用 SQLite 存供应商配置，能一键切换 Claude Code 的 provider。
 
 现在它**只作为 Provider 预设的审计基线**保留 —— 用来核对 Claude / Codex / Gemini 支持哪些供应商类型和协议行为，**不作为代码或界面的同步源**。
 
 Router 侧的兼容代码已经移除。
 
-**替代**：[`cc-switch-server`](/provider/install) —— 无桌面依赖的 Rust 单二进制，内嵌 Web 管理界面。
+**替代**：[`tokenswitch-client`](/provider/install) —— 无桌面依赖的 Rust 单二进制，内嵌 Web 管理界面。
 
 顺带说明产品边界的变化：Server **不提供 Claude Code 热切换**，改 provider 后需要重启 CLI 生效。换来的是 Server-native OAuth、隧道、Web 管理面和多租户 Share。
 
-## 独立的 `cc-switch-share-market` 仓库
+## 独立的 Share Market 仓库
 
 **状态：被内建实现取代。**
 
@@ -130,8 +130,8 @@ camelCase 和 snake_case 两套写法都 **fail-closed**。它们不会被静默
 
 | 旧的 | 新的 |
 | --- | --- |
-| `cc-switch` 桌面应用 | `cc-switch-server`（Rust 单二进制 + Web UI） |
-| `cc-switch-market` 独立服务 | Router 内建 Share Market |
+| Tauri 桌面应用 | `tokenswitch-client`（Rust 单二进制 + Web UI） |
+| 独立 Token Market 服务 | Router 内建 Share Market |
 | 市场签发的 `sk-...` key | Router 用户 API Token |
 | Token Market 充值 + 余额 + 抽成 + Gate.io 提现 | 平台钱包：充值 + 维护费，平台服务费，USDT（TRON）提现由 Router Owner 线下转账 |
 | USD 赊账 + 线下付款 + 供应商确认（供应商直收） | 平台钱包（Owner 启用后） |

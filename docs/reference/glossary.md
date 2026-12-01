@@ -6,7 +6,7 @@
 
 ### Client
 
-`cc-switch-server` 进程。Share Owner 自己的机器上跑的 Rust 单二进制（内嵌 Web 管理界面），持有真正的供应商凭据，通过 SSH 反向隧道接到 Router。
+`tokenswitch-client` 进程。Share Owner 自己的机器上跑的 Rust 单二进制（内嵌 Web 管理界面），持有真正的供应商凭据，通过 SSH 反向隧道接到 Router。
 
 ⚠️ 「Client」**不是**指调用方的 CLI。买家不安装任何东西。见 [角色与入门路径](/intro/roles)。
 
@@ -57,11 +57,11 @@ Router 转发给 Client 时附带的签名上下文（用户邮箱、国家、Sh
 
 ### Router
 
-`cc-switch-router` 进程。同时承担 **Router** 与 **Client / Share Market** 两个角色：`:80` HTTP + `:2222` SSH，libSQL 存储，内建交易、平台钱包、公开面。所有和钱有关的逻辑都只在这里。
+`tokenswitch-router` 进程。同时承担 **Router** 与 **Client / Share Market** 两个角色：`:80` HTTP + `:2222` SSH，libSQL 存储，内建交易、平台钱包、公开面。所有和钱有关的逻辑都只在这里。
 
 ### Router Owner ⚠️
 
-`CC_SWITCH_ROUTER_OWNER_EMAIL` 指定的账号（界面上有时叫「站长」）。决定这个 Router 是否启用平台钱包；财务模式、充值渠道、充值维护费、平台服务费和提现付款登记只有它能改。
+`TOKENSWITCH_ROUTER_OWNER_EMAIL` 指定的账号（界面上有时叫「站长」）。决定这个 Router 是否启用平台钱包；财务模式、充值渠道、充值维护费、平台服务费和提现付款登记只有它能改。
 
 ⚠️ 不要和 **Share Owner**（出 token 的人）混淆。
 

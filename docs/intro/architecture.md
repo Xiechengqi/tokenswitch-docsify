@@ -1,10 +1,10 @@
 # 架构
 
-TokenSwitch 有**三个角色**，但只有**两个运行时组件**：Client（`cc-switch-server`）和 Router（`cc-switch-router`）。Router 进程同时承担 Router 与 Client / Share Market 两个角色。
+TokenSwitch 有**三个角色**，但只有**两个运行时组件**：Client（`tokenswitch-client`）和 Router（`tokenswitch-router`）。Router 进程同时承担 Router 与 Client / Share Market 两个角色。
 
 ## 组件
 
-### cc-switch-server（Client）
+### tokenswitch-client（Client）
 
 Rust 单二进制，内嵌 Web 管理界面，无桌面依赖。跑在 Share Owner 自己的机器上（VPS、NAS、家用电脑都行）。
 
@@ -19,7 +19,7 @@ Rust 单二进制，内嵌 Web 管理界面，无桌面依赖。跑在 Share Own
 
 默认监听 `15721`。这个端口只承载管理 UI、控制面和健康检查，**不对外提供推理 API**。
 
-### cc-switch-router（Router + Market）
+### tokenswitch-router（Router + Market）
 
 Rust 单二进制，部署在公网。单进程三个职责：
 
@@ -40,12 +40,12 @@ Router **不存任何上游 API key 明文**。
 Claude Code / Codex CLI / Gemini CLI
    │  标准协议请求 → Router 的 Share URL
    ▼
-cc-switch-router
+tokenswitch-router
    │  ① 按 Host 子域名定位 Share
    │  ② 校验准入，注入签名的 ingress context
    │  ③ 经 SSH 反向隧道下发
    ▼
-cc-switch-server
+tokenswitch-client
    │  ① 验证 ingress 签名与新鲜度
    │  ② 按 Share binding 选中绑定账号
    │  ③ 本地解密取出凭据
@@ -60,7 +60,7 @@ Client 侧验签有一个**非对称新鲜度窗口**：最多接受 30 秒前�
 ```text
 浏览器
    ▼
-cc-switch-server :15721
+tokenswitch-client :15721
    ▼
 Web UI / 控制面 / 健康检查
 ```
@@ -84,7 +84,7 @@ Token 限额留空表示不限额；设置限额后才能选择重置周期（�
 
 ## Client Market：主机供给
 
-Host Provider 贡献一台 Linux 服务器，Router 用**专用外发 Ed25519 provision key**（与入站 SSH host key 相互独立）登录，安装依赖并部署 `cc-switch-server`，使这台机器成为供给节点。
+Host Provider 贡献一台 Linux 服务器，Router 用**专用外发 Ed25519 provision key**（与入站 SSH host key 相互独立）登录，安装依赖并部署 `tokenswitch-client`，使这台机器成为供给节点。
 
 主机状态机：
 
@@ -117,7 +117,7 @@ idle ──► locked ──► allocated ──► draining ──► idle
 
 ### 财务模式
 
-平台钱包由 Router Owner（`CC_SWITCH_ROUTER_OWNER_EMAIL`）按部署单独启用：
+平台钱包由 Router Owner（`TOKENSWITCH_ROUTER_OWNER_EMAIL`）按部署单独启用：
 
 | 模式 | 含义 |
 | --- | --- |
@@ -141,7 +141,7 @@ Provider 租用自己的付费 Host 时按免费处理。
 
 ## 部署形态
 
-最小部署：一台公网服务器跑 Router，若干台机器跑 `cc-switch-server`。Router 需要 wildcard DNS 接管整个域。
+最小部署：一台公网服务器跑 Router，若干台机器跑 `tokenswitch-client`。Router 需要 wildcard DNS 接管整个域。
 
 ## 延伸阅读
 

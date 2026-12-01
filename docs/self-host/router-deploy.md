@@ -5,9 +5,9 @@
 GitHub Actions 在 `master` 分支自动构建 Ubuntu AMD64 二进制并更新 `latest` Release：
 
 ```bash
-wget https://github.com/xiechengqi/cc-switch-router/releases/download/latest/cc-switch-router-linux-amd64 \
-  -O /usr/local/bin/cc-switch-router
-chmod +x /usr/local/bin/cc-switch-router
+wget https://github.com/xiechengqi/tokenswitch-router/releases/download/latest/tokenswitch-router-linux-amd64 \
+  -O /usr/local/bin/tokenswitch-router
+chmod +x /usr/local/bin/tokenswitch-router
 ```
 
 自己编译的话，**必须先构建前端**（`build.rs` 会把 `frontend/out/` 内嵌进二进制）：
@@ -19,7 +19,7 @@ cargo build --release
 
 ## 配置文件
 
-默认路径 `$HOME/.cc-switch-router/.env`。
+默认路径 `$HOME/.tokenswitch-router/.env`。
 
 **首次启动时如果文件不存在，Router 会自动生成一份默认 `.env`，然后按它加载配置。** 所以最省事的做法是先跑一次让它生成，再改。
 
@@ -28,23 +28,23 @@ cargo build --release
 ## 最小配置
 
 ```dotenv
-CC_SWITCH_ROUTER_API_ADDR=0.0.0.0:80
-CC_SWITCH_ROUTER_SSH_ADDR=0.0.0.0:2222
-CC_SWITCH_ROUTER_TUNNEL_DOMAIN=example.com
-CC_SWITCH_ROUTER_USE_LOCALHOST=false
-CC_SWITCH_ROUTER_OWNER_EMAIL=you@example.com
-CC_SWITCH_ROUTER_RESEND_API_KEY=re_xxx
-CC_SWITCH_ROUTER_RESEND_FROM=noreply@example.com
+TOKENSWITCH_ROUTER_API_ADDR=0.0.0.0:80
+TOKENSWITCH_ROUTER_SSH_ADDR=0.0.0.0:2222
+TOKENSWITCH_ROUTER_TUNNEL_DOMAIN=example.com
+TOKENSWITCH_ROUTER_USE_LOCALHOST=false
+TOKENSWITCH_ROUTER_OWNER_EMAIL=you@example.com
+TOKENSWITCH_ROUTER_RESEND_API_KEY=re_xxx
+TOKENSWITCH_ROUTER_RESEND_FROM=noreply@example.com
 ```
 
 几个容易踩的：
 
-- `CC_SWITCH_ROUTER_TUNNEL_DOMAIN` 是**公共 tunnel 域名**，所有 Share 和 Client 子域名挂在它下面
-- `CC_SWITCH_ROUTER_USE_LOCALHOST=false` 时 tunnel URL 用 `https://`
-- **走 Cloudflare 代理时**，`CC_SWITCH_ROUTER_SSH_PUBLIC_ADDR` 要填**源站 IP:端口** —— Cloudflare 不代理 2222，Client 必须直连源站建 SSH 隧道
-- `CC_SWITCH_ROUTER_RESEND_API_KEY` 不配就发不出验证码，**没人能登录**
-- `CC_SWITCH_ROUTER_RESEND_FROM` 留空时默认 `noreply@{TUNNEL_DOMAIN}`
-- `CC_SWITCH_ROUTER_OWNER_EMAIL` 就是 **Router Owner**：平台钱包的财务模式、充值渠道、费率和提现付款登记只有这个账号能改
+- `TOKENSWITCH_ROUTER_TUNNEL_DOMAIN` 是**公共 tunnel 域名**，所有 Share 和 Client 子域名挂在它下面
+- `TOKENSWITCH_ROUTER_USE_LOCALHOST=false` 时 tunnel URL 用 `https://`
+- **走 Cloudflare 代理时**，`TOKENSWITCH_ROUTER_SSH_PUBLIC_ADDR` 要填**源站 IP:端口** —— Cloudflare 不代理 2222，Client 必须直连源站建 SSH 隧道
+- `TOKENSWITCH_ROUTER_RESEND_API_KEY` 不配就发不出验证码，**没人能登录**
+- `TOKENSWITCH_ROUTER_RESEND_FROM` 留空时默认 `noreply@{TUNNEL_DOMAIN}`
+- `TOKENSWITCH_ROUTER_OWNER_EMAIL` 就是 **Router Owner**：平台钱包的财务模式、充值渠道、费率和提现付款登记只有这个账号能改
 - 没用环境变量配置支付主密钥时，首次启动会在数据目录生成 `market-payment-master-key`（加密支付渠道凭据用），**和数据库分开备份**；库里已有支付凭据而它丢了，凭据就解不开，Router 也会拒绝启动
 
 完整变量表见 [Router 环境变量](/reference/router-env)。
@@ -52,9 +52,9 @@ CC_SWITCH_ROUTER_RESEND_FROM=noreply@example.com
 ## 起服务
 
 ```ini
-# /etc/systemd/system/cc-switch-router.service
+# /etc/systemd/system/tokenswitch-router.service
 [Unit]
-Description=cc-switch-router
+Description=tokenswitch-router
 Wants=network-online.target
 After=network-online.target
 
@@ -62,7 +62,7 @@ After=network-online.target
 Type=simple
 User=root
 Environment=HOME=/root
-ExecStart=/usr/local/bin/cc-switch-router
+ExecStart=/usr/local/bin/tokenswitch-router
 Restart=always
 RestartSec=5
 
@@ -72,7 +72,7 @@ WantedBy=multi-user.target
 
 ```bash
 systemctl daemon-reload
-systemctl enable --now cc-switch-router
+systemctl enable --now tokenswitch-router
 ```
 
 > Router 和 Client 不一样：**Router 应该配 `Restart=always`**。Client 那边刻意不自动重启，是为了不让 Router 持有对别人机器的持续控制权；Router 是你自己的，正常配就行。
@@ -91,23 +91,23 @@ curl -s http://127.0.0.1/v1/regions
 ### local 模式（默认）
 
 ```dotenv
-CC_SWITCH_ROUTER_DB_MODE=local
-CC_SWITCH_ROUTER_DB_PATH=/root/.cc-switch-router/cc-switch-router.db
+TOKENSWITCH_ROUTER_DB_MODE=local
+TOKENSWITCH_ROUTER_DB_PATH=/root/.tokenswitch-router/tokenswitch-router.db
 ```
 
 ### Turso 模式
 
 ```bash
-turso db create cc-switch-router
-turso db show cc-switch-router --url
-turso db tokens create cc-switch-router
+turso db create tokenswitch-router
+turso db show tokenswitch-router --url
+turso db tokens create tokenswitch-router
 ```
 
 ```dotenv
-CC_SWITCH_ROUTER_DB_MODE=turso
-CC_SWITCH_ROUTER_TURSO_URL=libsql://xxx.turso.io
-CC_SWITCH_ROUTER_TURSO_AUTH_TOKEN=xxx
-CC_SWITCH_ROUTER_DB_SYNC_INTERVAL_SECS=60
+TOKENSWITCH_ROUTER_DB_MODE=turso
+TOKENSWITCH_ROUTER_TURSO_URL=libsql://xxx.turso.io
+TOKENSWITCH_ROUTER_TURSO_AUTH_TOKEN=xxx
+TOKENSWITCH_ROUTER_DB_SYNC_INTERVAL_SECS=60
 ```
 
 **必须用一个全新的空数据库。** URL 不能带凭据、query 或 fragment。
@@ -125,18 +125,18 @@ Router 内建时钟监控，用 HTTPS `Date` 头三路仲裁（默认 Cloudflare
 Router 会持久化事故，可选投递到 Telegram：
 
 ```dotenv
-CC_SWITCH_ROUTER_ALERTING_ENABLED=true
-CC_SWITCH_ROUTER_ALERT_TELEGRAM_ENABLED=true
-CC_SWITCH_ROUTER_ALERT_TELEGRAM_BOT_TOKEN=xxx
-CC_SWITCH_ROUTER_ALERT_TELEGRAM_CHAT_ID=xxx
-CC_SWITCH_ROUTER_ALERT_TELEGRAM_MIN_SEVERITY=warning
+TOKENSWITCH_ROUTER_ALERTING_ENABLED=true
+TOKENSWITCH_ROUTER_ALERT_TELEGRAM_ENABLED=true
+TOKENSWITCH_ROUTER_ALERT_TELEGRAM_BOT_TOKEN=xxx
+TOKENSWITCH_ROUTER_ALERT_TELEGRAM_CHAT_ID=xxx
+TOKENSWITCH_ROUTER_ALERT_TELEGRAM_MIN_SEVERITY=warning
 ```
 
-运维告警的 Telegram 配置和**用户通知**的 Telegram Bot（`CC_SWITCH_ROUTER_TELEGRAM_BOT_*`）是两套独立配置。
+运维告警的 Telegram 配置和**用户通知**的 Telegram Bot（`TOKENSWITCH_ROUTER_TELEGRAM_BOT_*`）是两套独立配置。
 
 ## 一个隐私提醒
 
-`CC_SWITCH_ROUTER_IP_INTEL_ENDPOINTS` 用于 Client Market 的主机 IP 情报查询。**每台登记主机的 IP 都会发到这些端点。**
+`TOKENSWITCH_ROUTER_IP_INTEL_ENDPOINTS` 用于 Client Market 的主机 IP 情报查询。**每台登记主机的 IP 都会发到这些端点。**
 
 默认是三个内置 `http://` 源站。生产部署应该自建，或者换成你信任的、可以拿到你全量主机清单的一方。缺 scheme 时按 `https://` 处理；仍用 `http://` 时启动会打印告警。结果缓存 6 小时。
 

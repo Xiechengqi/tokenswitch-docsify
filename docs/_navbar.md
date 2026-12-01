@@ -15,6 +15,6 @@
 
 - 仓库
 
-  - [cc-switch-server（Client）](https://github.com/Xiechengqi/cc-switch-server)
-  - [cc-switch-router（Router）](https://github.com/Xiechengqi/cc-switch-router)
+  - [tokenswitch-client（Client）](https://github.com/Xiechengqi/tokenswitch-client)
+  - [tokenswitch-router（Router）](https://github.com/Xiechengqi/tokenswitch-router)
   - [本文档站](https://github.com/Xiechengqi/tokenswitch-docsify)

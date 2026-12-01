@@ -44,7 +44,7 @@ Router 自带一个公开 Web 面板，访问区域站点根路径即可（如 `
 
 `/clients` 页每个条目有「控制台」和「终端」两个按钮，都在 iframe 弹窗里打开。
 
-请求经 **client tunnel** 转发到你的 `cc-switch-server`，鉴权由 Client 自己的 Web 登录态负责 —— 所以你**不需要把 15721 端口暴露到公网**。
+请求经 **client tunnel** 转发到你的 `tokenswitch-client`，鉴权由 Client 自己的 Web 登录态负责 —— 所以你**不需要把 15721 端口暴露到公网**。
 
 「终端」是把 Client 的 Web URL 加上 `?view=terminal&embed=1` 打开。`embed=1` 让 Client 前端隐藏自己的页头和状态条，只渲染终端画布，窗口标题栏由 Router 这侧提供。
 
@@ -77,7 +77,7 @@ Router 管理员另有两个入口：
 
 普通用户看不到。
 
-`/settings` 的市场分类里还有「平台钱包」：财务模式、充值渠道、维护费与转账限额、Provider 平台服务费、待核对充值、提现线下转账、服务争议。财务配置只有 Router Owner（`CC_SWITCH_ROUTER_OWNER_EMAIL`）能改。
+`/settings` 的市场分类里还有「平台钱包」：财务模式、充值渠道、维护费与转账限额、Provider 平台服务费、待核对充值、提现线下转账、服务争议。财务配置只有 Router Owner（`TOKENSWITCH_ROUTER_OWNER_EMAIL`）能改。
 
 ## 延伸阅读
 

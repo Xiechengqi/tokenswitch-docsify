@@ -4,35 +4,34 @@
 
 | 项目 | 角色 | 仓库 |
 | --- | --- | --- |
-| **cc-switch-server** | Client（本体） | [Xiechengqi/cc-switch-server](https://github.com/Xiechengqi/cc-switch-server) |
-| **cc-switch-router** | Router + Client / Share Market | [Xiechengqi/cc-switch-router](https://github.com/Xiechengqi/cc-switch-router) |
+| **tokenswitch-client** | Client（本体） | [Xiechengqi/tokenswitch-client](https://github.com/Xiechengqi/tokenswitch-client) |
+| **tokenswitch-router** | Router + Client / Share Market | [Xiechengqi/tokenswitch-router](https://github.com/Xiechengqi/tokenswitch-router) |
 | **本文档站** | 系统文档 | [Xiechengqi/tokenswitch-docsify](https://github.com/Xiechengqi/tokenswitch-docsify) |
-| cc-switch | Provider 预设审计基线（**不是客户端**） | [Xiechengqi/cc-switch](https://github.com/Xiechengqi/cc-switch) |
 
-> 系统只有**两个运行时组件**：`cc-switch-server` 与 `cc-switch-router`。桌面版 `cc-switch` 与独立的 `cc-switch-market` 已不再是运行时角色，见 [已下线功能](/reference/retired)。
+> 系统只有**两个运行时组件**：`tokenswitch-client` 与 `tokenswitch-router`。Tauri 桌面应用与独立的 Token Market 服务已不再是运行时角色，见 [已下线功能](/reference/retired)。
 
 ## 下载
 
-Client（`cc-switch-server`）：
+Client（`tokenswitch-client`）：
 
 ```bash
 # amd64
-wget https://github.com/Xiechengqi/cc-switch-server/releases/download/latest/cc-switch-server-linux-amd64
+wget https://github.com/Xiechengqi/tokenswitch-client/releases/download/latest/tokenswitch-client-linux-amd64
 # arm64
-wget https://github.com/Xiechengqi/cc-switch-server/releases/download/latest/cc-switch-server-linux-arm64
+wget https://github.com/Xiechengqi/tokenswitch-client/releases/download/latest/tokenswitch-client-linux-arm64
 ```
 
 一键安装脚本（Router 仓库提供，也是 Client Market 自动开通时用的同一份）：
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/Xiechengqi/cc-switch-router/main/install-client.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/Xiechengqi/tokenswitch-router/master/install-client.sh)
 ```
 
 Router：
 
 ```bash
-wget https://github.com/Xiechengqi/cc-switch-router/releases/download/latest/cc-switch-router-linux-amd64 \
-  -O /usr/local/bin/cc-switch-router && chmod +x /usr/local/bin/cc-switch-router
+wget https://github.com/Xiechengqi/tokenswitch-router/releases/download/latest/tokenswitch-router-linux-amd64 \
+  -O /usr/local/bin/tokenswitch-router && chmod +x /usr/local/bin/tokenswitch-router
 ```
 
 ## 公开站点
@@ -92,8 +91,8 @@ Client：
 | 问题类型 | 去哪 |
 | --- | --- |
 | 文档错漏 | [tokenswitch-docsify issues](https://github.com/Xiechengqi/tokenswitch-docsify/issues) |
-| Client bug（安装、供应商、Share、用量） | [cc-switch-server issues](https://github.com/Xiechengqi/cc-switch-server/issues) |
-| Router bug（市场、账务、隧道、公开面） | [cc-switch-router issues](https://github.com/Xiechengqi/cc-switch-router/issues) |
+| Client bug（安装、供应商、Share、用量） | [tokenswitch-client issues](https://github.com/Xiechengqi/tokenswitch-client/issues) |
+| Router bug（市场、账务、隧道、公开面） | [tokenswitch-router issues](https://github.com/Xiechengqi/tokenswitch-router/issues) |
 | 服务纠纷 | 在租用卡片上「反馈服务问题」，由 Router 管理员复核，见 [钱包与计费](/share-market/billing) |
 
 > 提 issue 时不要粘贴 Token、API Key、SSH 凭据或未脱敏的日志原文。

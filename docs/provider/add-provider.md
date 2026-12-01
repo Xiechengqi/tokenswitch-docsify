@@ -66,7 +66,7 @@ Device OAuth 路径不受这个限制，可以直接用。
 **只在你这台机器上。**
 
 - 用 XChaCha20-Poly1305 加密后存在 `accounts.json`
-- 根密钥在 `accounts.key`（也可以用环境变量 `CC_SWITCH_SERVER_ACCOUNTS_ENCRYPTION_KEY` 提供）
+- 根密钥在 `accounts.key`（也可以用环境变量 `TOKENSWITCH_CLIENT_ACCOUNTS_ENCRYPTION_KEY` 提供）
 - Router **拿不到**明文，租客也拿不到
 - 管理面 API（`GET /api/accounts` 等）只返回「凭据是否存在」和运行状态，**不返回**access / refresh / id token、API key、额外请求头、profile 或上游原始响应
 

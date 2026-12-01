@@ -13,7 +13,7 @@
 Router 用一把**专用外发 Ed25519 provision key** 通过 SSH 登录，然后：
 
 1. 安装依赖
-2. 部署 `cc-switch-server`
+2. 部署 `tokenswitch-client`
 3. 完成向 Router 的注册
 4. 启动一次进程
 

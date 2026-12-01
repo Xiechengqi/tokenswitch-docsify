@@ -3,8 +3,8 @@
 TokenSwitch 的系统级文档站，发布在 **[docs.tokenswitch.org](https://docs.tokenswitch.org)**。
 
 官网 **[tokenswitch.org](https://tokenswitch.org)** ·
-Client **[cc-switch-server](https://github.com/Xiechengqi/cc-switch-server)** ·
-Router **[cc-switch-router](https://github.com/Xiechengqi/cc-switch-router)**
+Client **[tokenswitch-client](https://github.com/Xiechengqi/tokenswitch-client)** ·
+Router **[tokenswitch-router](https://github.com/Xiechengqi/tokenswitch-router)**
 
 TokenSwitch 是一组开源工具，让手上有 AI 编程订阅额度的人和想用这些额度的人直接连接：
 Share Owner 把订阅账号做成一个 Share，在上面开出拼车位；买家租一个位置（付费位按月计价），用自己的

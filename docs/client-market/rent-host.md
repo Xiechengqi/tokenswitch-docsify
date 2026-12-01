@@ -1,6 +1,6 @@
 # 租用主机
 
-租一台已经装好 `cc-switch-server` 的机器。
+租一台已经装好 `tokenswitch-client` 的机器。
 
 ## 什么情况下需要
 
@@ -14,7 +14,7 @@
 2. 看规格、区域、价格（USD / 月，或免费）、期限
 3. 发起报价（quote）—— 主机进入 `reserved` 状态锁定报价
 4. 确认并提交（`quotes/:id/commit`）。付费主机从**平台钱包**付：确认时先冻结本次需付（还有试用时不冻结），余额不够就「充值后继续」，充值回来重新确认报价
-5. Router 开通：SSH 登录目标机器 → 安装依赖 → 部署 `cc-switch-server` → 注册 → 启动
+5. Router 开通：SSH 登录目标机器 → 安装依赖 → 部署 `tokenswitch-client` → 注册 → 启动
 6. 开通成功后才扣款；免费主机的**服务期限从这一刻开始计算**。开通失败，确认清理完成后释放冻结
 
 付费主机默认白名单准入，可能需要 Host Provider 先批准你。
@@ -62,7 +62,7 @@
 - **不能开 Web 终端。** Router 的 Web 终端只对 Host Provider 本人开放
 - 机器的物理和系统层面归 Host Provider
 
-你拿到的是一台跑着 `cc-switch-server` 的机器的使用权，通过 Client 自己的 Web 界面管理它。
+你拿到的是一台跑着 `tokenswitch-client` 的机器的使用权，通过 Client 自己的 Web 界面管理它。
 
 ## 延伸阅读
 

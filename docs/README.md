@@ -8,15 +8,15 @@ TokenSwitch 是一组开源工具，让**手上有 AI 编程订阅额度的人**
 
 | 角色 | 由谁承载 | 干什么 |
 | --- | --- | --- |
-| **Client** | `cc-switch-server` | 跑在 Owner 自己的机器上，持有上游账号凭据，本地反代，通过隧道接入 Router |
-| **Router** | `cc-switch-router` | 公网入口，子域名反代、SSH 反向隧道、签名校验与身份注入 |
-| **Client / Share Market** | `cc-switch-router`（内建） | 拼车位挂售与租用（Share Market）、服务器供给与租用（Client Market），以及两边共用的平台钱包 |
+| **Client** | `tokenswitch-client` | 跑在 Owner 自己的机器上，持有上游账号凭据，本地反代，通过隧道接入 Router |
+| **Router** | `tokenswitch-router` | 公网入口，子域名反代、SSH 反向隧道、签名校验与身份注入 |
+| **Client / Share Market** | `tokenswitch-router`（内建） | 拼车位挂售与租用（Share Market）、服务器供给与租用（Client Market），以及两边共用的平台钱包 |
 
 Router 与两个 Market 是**同一个进程**，不是三个服务。和钱有关的逻辑全部在这个进程里，Client 不碰钱。
 
-**[cc-switch-server](https://github.com/xiechengqi/cc-switch-server)** — Client。Rust 单二进制 + 内嵌 Web 管理界面，无桌面依赖，可跑在 VPS、NAS 或自己的电脑上。它管理 Claude / Codex / Gemini 三类 app 的供应商与账号，创建 Share，并为本地 CLI 提供反代。
+**[tokenswitch-client](https://github.com/xiechengqi/tokenswitch-client)** — Client。Rust 单二进制 + 内嵌 Web 管理界面，无桌面依赖，可跑在 VPS、NAS 或自己的电脑上。它管理 Claude / Codex / Gemini 三类 app 的供应商与账号，创建 Share，并为本地 CLI 提供反代。
 
-**[cc-switch-router](https://github.com/xiechengqi/cc-switch-router)** — Router。Rust 单二进制，部署在公网。HTTP API + 子域名反代 + 内嵌前端（`:80`），SSH 反向隧道服务端（`:2222`），libSQL 状态存储。它**不存任何上游 API key 明文**。
+**[tokenswitch-router](https://github.com/xiechengqi/tokenswitch-router)** — Router。Rust 单二进制，部署在公网。HTTP API + 子域名反代 + 内嵌前端（`:80`），SSH 反向隧道服务端（`:2222`），libSQL 状态存储。它**不存任何上游 API key 明文**。
 
 ## 一次请求怎么走
 
@@ -24,11 +24,11 @@ Router 与两个 Market 是**同一个进程**，不是三个服务。和钱有�
 Claude Code / Codex CLI / Gemini CLI
    │  标准协议请求，指向 Router 的 Share URL
    ▼
-cc-switch-router
+tokenswitch-router
    │  验签、注入签名身份上下文（ingress context）
    │  SSH 反向隧道
    ▼
-cc-switch-server（跑在 Owner 的机器上）
+tokenswitch-client（跑在 Owner 的机器上）
    │  按 Share binding 选中绑定的账号，本地取出凭据
    ▼
 上游模型服务（Claude / Codex / Gemini / ...）
@@ -79,7 +79,7 @@ cc-switch-server（跑在 Owner 的机器上）
 
 不熟悉这套系统的话，先看 [架构](/intro/architecture) 和 [关键概念](/intro/concepts)，五分钟。
 
-> 早期版本还有独立的 Token Market（`cc-switch-market`）和 Tauri 桌面客户端，二者都已下线。如果你看过旧文档，请读 [已下线功能](/reference/retired)。
+> 早期版本还有独立的 Token Market 服务和 Tauri 桌面客户端，二者都已下线。如果你看过旧文档，请读 [已下线功能](/reference/retired)。
 
 ## 许可证
 

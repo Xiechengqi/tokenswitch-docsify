@@ -4,17 +4,17 @@ Share Market 交易的是 **token 额度**。Client Market 交易的是**机器*
 
 ## 它解决什么
 
-想当 Share Owner，你需要一台一直开着的 Linux 机器来跑 `cc-switch-server`。不是所有人都有。
+想当 Share Owner，你需要一台一直开着的 Linux 机器来跑 `tokenswitch-client`。不是所有人都有。
 
 反过来，很多人有闲置的 VPS 在那儿空转。
 
-Client Market 把这两边接起来：**Host Provider** 提供机器，Router 自动在上面装好 Client，租用方拿到一台开箱可用的 `cc-switch-server`。
+Client Market 把这两边接起来：**Host Provider** 提供机器，Router 自动在上面装好 Client，租用方拿到一台开箱可用的 `tokenswitch-client`。
 
 ## 自动开通
 
 Router 用一把**专用外发 Ed25519 provision key** 登录目标机器 —— 这把钥匙和 Router 自己接收 SSH 隧道用的 host key 完全独立，互不复用。
 
-登录后 Router 安装依赖、部署 `cc-switch-server`、完成注册，让这台机器成为一个可用的供给节点。
+登录后 Router 安装依赖、部署 `tokenswitch-client`、完成注册，让这台机器成为一个可用的供给节点。
 
 ## 主机状态
 
@@ -49,7 +49,7 @@ idle ──► locked ──► allocated ──► draining ──► idle
 - 不失败重启（`Restart=no`）
 - 不 respawn
 
-开通完成后，即使隧道断了，Router 也**不会**通过 provision SSH 去启动或重启 `cc-switch-server`。它只记录 `online` / `reconnecting` / `offline` / `disabled` 状态，发心跳、告警和 UI 提示。
+开通完成后，即使隧道断了，Router 也**不会**通过 provision SSH 去启动或重启 `tokenswitch-client`。它只记录 `online` / `reconnecting` / `offline` / `disabled` 状态，发心跳、告警和 UI 提示。
 
 **Client 进程的生命周期完全由 Client owner 负责。** 这是刻意的设计：Router 不持有对你机器的持续控制权。
 
@@ -76,7 +76,7 @@ Router 提供一个基于 xterm.js 的 Web 终端，用一次性 ticket 授权�
 
 **只有 Host Provider 本人能开。** 租用方不能，Router 管理员也不能。
 
-这和 Client 自带的 Web 终端是两条不同的链路 —— 后者在 `cc-switch-server` 自己的界面里，由 Client 的登录态鉴权。
+这和 Client 自带的 Web 终端是两条不同的链路 —— 后者在 `tokenswitch-client` 自己的界面里，由 Client 的登录态鉴权。
 
 ## 我是哪一边
 

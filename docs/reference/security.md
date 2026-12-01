@@ -55,14 +55,14 @@ Router 转发给 Client 时附带签名上下文。
 - **非对称新鲜度窗口**：最多接受 30 秒之前签发、5 秒之内的未来
 - 校验失败返回**空 body 的 401**，不泄露任何诊断信息；诊断只走回 Router 的内部响应头
 - Router 必须剥掉调用方自带的 `x-user-email` / `x-user-country*`
-- Client 的推理上下文**只接受**签名上下文重新注入的 `x-cc-switch-user-*`
-- `is_internal_share_context_header()` 会剥掉来自公网来源的 `x-cc-switch-ingress-*`
+- Client 的推理上下文**只接受**签名上下文重新注入的 `x-tokenswitch-user-*`
+- `is_internal_share_context_header()` 会剥掉来自公网来源的 `x-tokenswitch-ingress-*`
 
 因为窗口很窄，**Router 主机的时钟漂移会直接变成 401**。Router 内建时钟监控只观测和告警，不修改系统时间。
 
 ## 请求体上限协商
 
-三档上限（普通 10 MB / 媒体 32 MB / 图片 48 MB，均可配置）。Router 在每个转发请求上写一个**未签名**的 `x-cc-switch-ingress-body-limit`（十进制字节），Client 取 `min(本地上限, 声明值)`。
+三档上限（普通 10 MB / 媒体 32 MB / 图片 48 MB，均可配置）。Router 在每个转发请求上写一个**未签名**的 `x-tokenswitch-ingress-body-limit`（十进制字节），Client 取 `min(本地上限, 声明值)`。
 
 **为什么未签名是安全的**：伪造这个头只能**降低**上限，不能提高。最坏结果是自己的请求被更早拒绝。
 
@@ -170,14 +170,14 @@ Client 注册另有三层速率桶（来源 / 全局 / 公钥）、三层新身�
 
 ## 自部署运维方的检查清单
 
-- [ ] `$HOME/.cc-switch-router/.env` 权限收紧（它会覆盖进程环境变量，且含 Turso token、Resend key、Telegram token）
+- [ ] `$HOME/.tokenswitch-router/.env` 权限收紧（它会覆盖进程环境变量，且含 Turso token、Resend key、Telegram token）
 - [ ] 数据库文件与备份按「全量用户凭据」级别保护
 - [ ] NTP 已配置且被监控
-- [ ] `CC_SWITCH_ROUTER_IP_INTEL_ENDPOINTS` 换成自建的 HTTPS 端点
+- [ ] `TOKENSWITCH_ROUTER_IP_INTEL_ENDPOINTS` 换成自建的 HTTPS 端点
 - [ ] SSH 公开地址走 DNS-only 记录，不经 CDN 代理
 - [ ] Router 的 systemd 配 `Restart=always`
 - [ ] 备份策略覆盖 libSQL 业务库（metrics 库可丢）
-- [ ] 支付主密钥（数据目录下的 `market-payment-master-key`，或 `CC_SWITCH_ROUTER_MARKET_PAYMENT_MASTER_KEY(S)`）和数据库**分开**备份；库里已有支付凭据而主密钥缺失时 Router 拒绝启动
+- [ ] 支付主密钥（数据目录下的 `market-payment-master-key`，或 `TOKENSWITCH_ROUTER_MARKET_PAYMENT_MASTER_KEY(S)`）和数据库**分开**备份；库里已有支付凭据而主密钥缺失时 Router 拒绝启动
 - [ ] 用户通知 Bot 与运维告警 Bot 用两个不同的 Telegram Token
 
 ## Client 侧的数据文件
@@ -190,7 +190,7 @@ shares.json        tunnels.json       usage/
 image-capabilities/
 ```
 
-`cc-switch-server config print` 输出的是脱敏摘要，**不打印** password / API token hash、router private key / control secret、provider / account token。
+`tokenswitch-client config print` 输出的是脱敏摘要，**不打印** password / API token hash、router private key / control secret、provider / account token。
 
 ## 延伸阅读
 

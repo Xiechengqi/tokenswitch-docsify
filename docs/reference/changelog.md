@@ -2,12 +2,27 @@
 
 各组件的详细版本记录见仓库 Releases：
 
-- **cc-switch-server**（Client）：[Releases](https://github.com/Xiechengqi/cc-switch-server/releases)
-- **cc-switch-router**（Router + 两个市场）：[Releases](https://github.com/Xiechengqi/cc-switch-router/releases)
+- **tokenswitch-client**（Client）：[Releases](https://github.com/Xiechengqi/tokenswitch-client/releases)
+- **tokenswitch-router**（Router + 两个市场）：[Releases](https://github.com/Xiechengqi/tokenswitch-router/releases)
 
 本页只记录**会改变使用方式**的系统级变更。
 
 ## 重大变更
+
+### 2026-12：项目更名为 TokenSwitch
+
+两个仓库与全部运行时标识统一改用 TokenSwitch 名称，**不保留旧名兼容**，需要按新名称重新部署：
+
+| 旧 | 新 |
+| --- | --- |
+| `cc-switch-server` 仓库 / 二进制 / systemd unit | `tokenswitch-client` |
+| `cc-switch-router` 仓库 / 二进制 / systemd unit | `tokenswitch-router` |
+| 环境变量 `CC_SWITCH_ROUTER_*` | `TOKENSWITCH_ROUTER_*` |
+| 环境变量 `CC_SWITCH_SERVER_*` / `CC_SWITCH_*` | `TOKENSWITCH_CLIENT_*` / `TOKENSWITCH_*` |
+| 数据目录 `$HOME/.cc-switch-router` | `$HOME/.tokenswitch-router` |
+| 请求头 `x-cc-switch-*` | `x-tokenswitch-*` |
+
+**影响**：旧名的 Client 和 Router 不能互通，两端要一起换成新版本。
 
 ### 2026-10：付费改走平台钱包
 
@@ -20,15 +35,15 @@
 - 余额不足 → 服务暂停，第 5 天提醒，默认第 7 天终止；不透支、不记欠款
 - 供应商收入只来自已履约的服务：平台服务费默认 10%（上调 7 天后生效、下调立即生效），净收入沉淀 7 天后申请 USDT（TRON）提现，由 Router Owner 审核后线下转账
 - 服务争议：退款回到买家钱包，争议期间冻结相关供应商收入
-- USD/CNY 改为每 15 分钟从 api.exchangerate.fun 获取；`CC_SWITCH_ROUTER_MARKET_USD_CNY_RATE` 只是还没成功获取过时的回退值，不再能在 Settings 修改
-- 新增环境变量：`CC_SWITCH_ROUTER_MARKET_PAYMENT_MASTER_KEYS` / `CC_SWITCH_ROUTER_MARKET_PAYMENT_MASTER_KEY`、`CC_SWITCH_ROUTER_MARKET_SUSPENDED_TERMINATE_DAYS`
+- USD/CNY 改为每 15 分钟从 api.exchangerate.fun 获取；`TOKENSWITCH_ROUTER_MARKET_USD_CNY_RATE` 只是还没成功获取过时的回退值，不再能在 Settings 修改
+- 新增环境变量：`TOKENSWITCH_ROUTER_MARKET_PAYMENT_MASTER_KEYS` / `TOKENSWITCH_ROUTER_MARKET_PAYMENT_MASTER_KEY`、`TOKENSWITCH_ROUTER_MARKET_SUSPENDED_TERMINATE_DAYS`
 - 新页面：`/account/wallet/`（平台余额）、`/account/earnings/`（收入与提现）、`/account/provider-settings/`（Provider 设置）、`/wallet-checkout/`（站内付款页）；旧的 `/account/billing`、`/account/payments`、`/account/market-access`、`/account/market-readiness` 自动跳转
 
 **影响**：平台钱包由每个 Router 的 Owner 单独启用 —— 先在影子模式完成真实商户收款验收，再经 Owner 接口批准切换，单向不可回退。启用后旧的供应商直收写接口（账单、收款资料、币安自动到账、供应商授信）返回 `410 Gone`，在另一种模式下发布的付费挂牌要重新发布。按天计价只为已有挂牌和合同保留。
 
 ### 交易模型：从 token 计量改为拼车位
 
-- 独立 Token Market（`cc-switch-market`）完全下线，`/v1/markets*`、`/v1/market/*`、`/_market/proxy/*` 统一返回 **`410 Gone`**
+- 独立 Token Market 服务完全下线，`/v1/markets*`、`/v1/market/*`、`/_market/proxy/*` 统一返回 **`410 Gone`**
 - 旧表经 migration 19 归档校验、migration 21 二次校验后**物理删除**，只留一份不含身份信息的聚合 retirement receipt
 - 替代：Router 内建 Share Market，按**拼车位**售卖，每位一个每日 USD 价格（2026-10 起新挂牌改为每月价格）
 
@@ -48,8 +63,8 @@
 
 ### 客户端：从 Tauri 桌面应用改为 Rust 单二进制
 
-- `cc-switch` 桌面应用不再是客户端角色，仅保留为 **Provider 预设的审计基线**
-- 替代：`cc-switch-server` —— 无桌面依赖，单二进制 + 内嵌 Web 管理界面，默认 `:15721`
+- Tauri 桌面应用不再是客户端角色，仅保留为 **Provider 预设的审计基线**
+- 替代：`tokenswitch-client` —— 无桌面依赖，单二进制 + 内嵌 Web 管理界面，默认 `:15721`
 - 新增：Server-native OAuth、Share / Client 隧道、多租户 Share、远程用量同步
 
 **影响**：不再提供 Claude Code 热切换，改 provider 后需重启 CLI。

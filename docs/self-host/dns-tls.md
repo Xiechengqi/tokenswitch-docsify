@@ -14,7 +14,7 @@ example.com        A     <Router IP>
 对应配置：
 
 ```dotenv
-CC_SWITCH_ROUTER_TUNNEL_DOMAIN=example.com
+TOKENSWITCH_ROUTER_TUNNEL_DOMAIN=example.com
 ```
 
 ## 两条端口，两种性质
@@ -43,12 +43,12 @@ Cloudflare 免费套餐就能给你 wildcard TLS。
 **Router 配置：**
 
 ```dotenv
-CC_SWITCH_ROUTER_TUNNEL_DOMAIN=example.com
-CC_SWITCH_ROUTER_SSH_PUBLIC_ADDR=origin.example.com:2222
-CC_SWITCH_ROUTER_USE_LOCALHOST=false
+TOKENSWITCH_ROUTER_TUNNEL_DOMAIN=example.com
+TOKENSWITCH_ROUTER_SSH_PUBLIC_ADDR=origin.example.com:2222
+TOKENSWITCH_ROUTER_USE_LOCALHOST=false
 ```
 
-`CC_SWITCH_ROUTER_SSH_PUBLIC_ADDR` 是**下发给 Client 的 SSH 地址**。填错了 Client 建不了隧道，Share 全部离线。也可以直接填 IP。
+`TOKENSWITCH_ROUTER_SSH_PUBLIC_ADDR` 是**下发给 Client 的 SSH 地址**。填错了 Client 建不了隧道，Share 全部离线。也可以直接填 IP。
 
 **Cloudflare 侧设置：**
 
@@ -103,7 +103,7 @@ nc -zv origin.example.com 2222
 | 现象 | 原因 |
 | --- | --- |
 | 新建 Share 打不开，主站正常 | wildcard DNS 没配，或没走代理 |
-| Client 注册成功但隧道连不上 | `CC_SWITCH_ROUTER_SSH_PUBLIC_ADDR` 指到了 Cloudflare 代理的地址 |
+| Client 注册成功但隧道连不上 | `TOKENSWITCH_ROUTER_SSH_PUBLIC_ADDR` 指到了 Cloudflare 代理的地址 |
 | 免费档限流失效，一个人能开无数并发 | 反代没传真实 IP，或 peer 不是 CF 网段却在信任 CF 头 |
 | 大附件请求 `413` | 撞到 Router 的档位上限或 CDN 上限，看哪个更小 |
 | 全站 `401` 空正文 | 时钟偏差超出 ingress 新鲜度窗口，检查 NTP |

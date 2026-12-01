@@ -23,7 +23,7 @@
 
 ### 汇率是多少？
 
-**所有账目都是 USD。** 人民币只是近似显示：Router 每 15 分钟从 api.exchangerate.fun 获取一次 USD/CNY，汇率不够新时只显示 USD。`CC_SWITCH_ROUTER_MARKET_USD_CNY_RATE` 只是还没成功获取过时的回退值，不能在 Settings 里改。
+**所有账目都是 USD。** 人民币只是近似显示：Router 每 15 分钟从 api.exchangerate.fun 获取一次 USD/CNY，汇率不够新时只显示 USD。`TOKENSWITCH_ROUTER_MARKET_USD_CNY_RATE` 只是还没成功获取过时的回退值，不能在 Settings 里改。
 
 ## 买家
 
@@ -55,7 +55,7 @@ Token 有效但你没被授权访问这个 Share。可能是：租期已到、�
 
 ### 报 413 怎么办？
 
-请求体超过 Router 的上限档位（普通 API 默认 10 MB，视频 32 MB，图片 48 MB）。413 **不消耗 Share 并发**。如果是自部署，调 `CC_SWITCH_ROUTER_PROXY_*_BODY_LIMIT_MB`。
+请求体超过 Router 的上限档位（普通 API 默认 10 MB，视频 32 MB，图片 48 MB）。413 **不消耗 Share 并发**。如果是自部署，调 `TOKENSWITCH_ROUTER_PROXY_*_BODY_LIMIT_MB`。
 
 ### 报 400 而不是 413？
 
@@ -112,9 +112,9 @@ multipart 形式的 `/v1/images/edits` 另受 Client 内容层限制：单张 20
 想要自动重启，自己改：
 
 ```bash
-sudo sed -i 's/^Restart=no$/Restart=always/' /etc/systemd/system/cc-switch-server.service
+sudo sed -i 's/^Restart=no$/Restart=always/' /etc/systemd/system/tokenswitch-client.service
 sudo systemctl daemon-reload
-sudo systemctl enable --now cc-switch-server
+sudo systemctl enable --now tokenswitch-client
 ```
 
 ### 为什么我的 Share 挂不上市场？
@@ -203,11 +203,11 @@ cd .. && cargo build --release
 
 ### 我在环境变量里设了配置，为什么不生效？
 
-`$HOME/.cc-switch-router/.env` **会覆盖进程已有的环境变量**，而且首次启动时若不存在会自动生成一份默认配置。检查那个文件里有没有同名项。
+`$HOME/.tokenswitch-router/.env` **会覆盖进程已有的环境变量**，而且首次启动时若不存在会自动生成一份默认配置。检查那个文件里有没有同名项。
 
 ### 域名要怎么解析？
 
-需要 `*.你的域名` 泛解析（Share 和 Client tunnel 都是子域）。SSH 端口（默认 2222）不能走 Cloudflare 代理，需要一条 DNS-only 记录（如 `origin.example.com`），并把 `CC_SWITCH_ROUTER_SSH_PUBLIC_ADDR` 指向它。见 [域名与 TLS](/self-host/dns-tls)。
+需要 `*.你的域名` 泛解析（Share 和 Client tunnel 都是子域）。SSH 端口（默认 2222）不能走 Cloudflare 代理，需要一条 DNS-only 记录（如 `origin.example.com`），并把 `TOKENSWITCH_ROUTER_SSH_PUBLIC_ADDR` 指向它。见 [域名与 TLS](/self-host/dns-tls)。
 
 ### Router 的 systemd 也是 `Restart=no` 吗？
 
@@ -223,7 +223,7 @@ turso 模式下数据库不可达。Embedded Replica **没有离线写能力**�
 
 ### IP 情报服务有什么隐私影响？
 
-`CC_SWITCH_ROUTER_IP_INTEL_ENDPOINTS` 会收到**每一台登记主机的 IP**。默认是三个内置 `http://` 源站。生产环境应当自建，或交给可信任全量主机清单的一方。
+`TOKENSWITCH_ROUTER_IP_INTEL_ENDPOINTS` 会收到**每一台登记主机的 IP**。默认是三个内置 `http://` 源站。生产环境应当自建，或交给可信任全量主机清单的一方。
 
 ## 兼容与历史
 
@@ -231,7 +231,7 @@ turso 模式下数据库不可达。Embedded Replica **没有离线写能力**�
 
 要分两种：
 
-- 独立 Token Market（`cc-switch-market`）、市场签发的 `sk-...` key、Gate.io 自动提现 —— 旧系统，已完全下线
+- 独立 Token Market 服务、市场签发的 `sk-...` key、Gate.io 自动提现 —— 旧系统，已完全下线
 - 现在的充值、充值维护费、平台服务费和 USDT 提现 —— 属于 2026-10 起 Router 内建的**平台钱包**，是重新设计的另一套，见 [钱包与计费](/share-market/billing) 和 [收入与提现](/provider/billing)
 
 文档里如果还说「平台不经手资金、买家线下付款、供应商确认到账、赊账」，那是 2026-10 之前的供应商直收模型。两者的前后对照见 [已下线功能](/reference/retired)。
@@ -240,9 +240,9 @@ turso 模式下数据库不可达。Embedded Replica **没有离线写能力**�
 
 不能。这些 v1 字段**出现即拒绝**，camelCase 和 snake_case 两套写法都 fail-closed。
 
-### 桌面版 `cc-switch` 还维护吗？
+### Tauri 桌面版还维护吗？
 
-它现在只作为 **Provider 预设的审计基线**保留，不作为代码或界面同步源。客户端角色由 `cc-switch-server` 承担。
+它现在只作为 **Provider 预设的审计基线**保留，不作为代码或界面同步源。客户端角色由 `tokenswitch-client` 承担。
 
 ## 延伸阅读
 

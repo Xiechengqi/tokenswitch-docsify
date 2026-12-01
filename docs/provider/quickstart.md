@@ -21,7 +21,7 @@ printf '%s\n' "你的Web密码" | bash install-client.sh \
   --password-stdin
 ```
 
-脚本会下载 `cc-switch-server` 二进制、初始化配置、注册到 Router 并启动一次。
+脚本会下载 `tokenswitch-client` 二进制、初始化配置、注册到 Router 并启动一次。
 
 详见 [安装 Client](/provider/install)。
 
