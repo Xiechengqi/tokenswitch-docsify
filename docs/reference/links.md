@@ -36,14 +36,7 @@ wget https://github.com/Xiechengqi/tokenswitch-router/releases/download/latest/t
 
 ## 公开站点
 
-四个**独立部署**的区域，各自独立域名、独立账号、独立账务：
-
-| 区域 | 地址 |
-| --- | --- |
-| 日本 | <https://jptokenswitch.cc> |
-| 新加坡 | <https://sgptokenswitch.cc> |
-| 香港 | <https://hktokenswitch.cc> |
-| 美国 | <https://ustokenswitch.cc> |
+官网网络页汇总新加坡和美国两个种子最近验证可用的公开站点。每个站点使用自己的域名、账号和账务。[查看站点与域名](https://tokenswitch.org/zh/network/)
 
 ## 仓库内的权威文档
 
@@ -53,9 +46,8 @@ Router：
 
 - `ARCHITECTURE.md` — 架构真值来源
 - `README.md` — 完整环境变量表、API 端点分组、部署
-- `PROTOCOL.md` — 协议线格式的真值来源
+- `PROTOCOL.md` — 协议线格式。第 14 节说明节点发现及各 Router 的 `GET /v1/federation/directory` 目录接口
 - `docs/market-platform-wallet-implementation.md` — 平台钱包、充值渠道、服务费与提现的实现和上线清单
-- `regions` — 区域到域名的映射
 
 Client：
 

@@ -160,16 +160,7 @@ Router 观测到服务健康的时间。付费位的**试用**按它计（默认
 
 ### 区域
 
-四个**独立域名**的独立部署：
-
-| 区域 | 域名 |
-| --- | --- |
-| 日本 | `jptokenswitch.cc` |
-| 新加坡 | `sgptokenswitch.cc` |
-| 香港 | `hktokenswitch.cc` |
-| 美国 | `ustokenswitch.cc` |
-
-⚠️ 它们**不是** `tokenswitch.cc` 的子域名。用户、Share、钱包都不跨区域。
+拥有独立域名的 Router 部署。请使用区域菜单显示的完整域名访问对应站点。每个区域单独管理用户、Share 和钱包。[当前公开站点](https://tokenswitch.org/zh/network/)
 
 ### 主机状态机
 

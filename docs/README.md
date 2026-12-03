@@ -60,14 +60,7 @@ tokenswitch-client（跑在 Owner 的机器上）
 
 ## 多区域
 
-当前有四个公开区域，各自独立部署一套 Router：
-
-| Region | 域名 |
-| --- | --- |
-| japan | https://jptokenswitch.cc |
-| singapore | https://sgptokenswitch.cc |
-| hongkong | https://hktokenswitch.cc |
-| usa | https://ustokenswitch.cc |
+每个区域由一套 Router 独立运营。Router 页脚的区域菜单会列出本站最近验证可用的节点。也可以从官网查看官方和社区站点。[查看当前公开站点](https://tokenswitch.org/zh/network/)
 
 ## 我应该看哪一节
 

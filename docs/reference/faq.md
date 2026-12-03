@@ -6,9 +6,9 @@
 
 不需要。你只需要一个 Router 账号和一个 API Token，然后把 CLI 的 base URL 指向 Share URL。见 [租 Share 快速开始](/share-market/quickstart)。
 
-### 四个区域有什么区别？
+### 各区域有什么区别？
 
-`jptokenswitch.cc`（日本）、`sgptokenswitch.cc`（新加坡）、`hktokenswitch.cc`（香港）、`ustokenswitch.cc`（美国）是四套**完全独立的部署**，各自独立的域名。
+每个区域独立部署 Router，使用自己的域名。可在 Router 页脚的区域菜单中切换，也可以查看[官网网络页](https://tokenswitch.org/zh/network/)。
 
 用户、Share、钱包余额**都不跨区域**。在日本注册的账号在新加坡不存在。选离你和你想租的 Share 都近的那个。
 

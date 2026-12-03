@@ -6,14 +6,7 @@
 
 ## 1. 选区域并登录
 
-选一个离你近的区域站点：
-
-| 区域 | 站点 |
-| --- | --- |
-| 日本 | https://jptokenswitch.cc |
-| 新加坡 | https://sgptokenswitch.cc |
-| 香港 | https://hktokenswitch.cc |
-| 美国 | https://ustokenswitch.cc |
+从官网网络页选择一个离你近的可用站点，打开对应 Router。[查看当前公开站点](https://tokenswitch.org/zh/network/)
 
 各区域**独立**：账号、Share、钱包余额都不互通。选定后就一直用它。
 

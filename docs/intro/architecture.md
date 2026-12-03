@@ -137,7 +137,7 @@ Provider 租用自己的付费 Host 时按免费处理。
 
 ## 多区域与联邦
 
-仓库根部的 `regions` 文件声明区域到域名的映射，当前为 `japan` / `singapore` / `hongkong` / `usa`，经 `GET /v1/regions` 暴露。每个区域独立部署一套 Router，各自的用户、Share 和钱包互不相通。
+每个区域独立部署一套 Router，各自管理用户、Share 与钱包。新加坡和美国是两个默认种子。Router 根据加入公告、邻居推荐或 Owner 指定的额外种子回访对端，验证通过后才把可用站点列入页脚。公开目录为 `GET /v1/federation/directory`。
 
 ## 部署形态
 

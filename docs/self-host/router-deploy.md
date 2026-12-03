@@ -81,8 +81,10 @@ systemctl enable --now tokenswitch-router
 
 ```bash
 curl -s http://127.0.0.1/v1/healthz
-curl -s http://127.0.0.1/v1/regions
+curl -fsS "https://${TOKENSWITCH_ROUTER_TUNNEL_DOMAIN}/v1/federation/directory"
 ```
+
+第二行使用本站配置的公网主域名，可将变量替换为实际域名。返回目录中 `isSelf` 标识本站，`listed` 表示可公开列出。
 
 `/v1/healthz` 在 Turso 模式下数据库不可达时会返回 `503`。
 

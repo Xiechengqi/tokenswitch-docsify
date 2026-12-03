@@ -119,7 +119,7 @@ idle ──► locked ──► allocated ──► draining ──► idle
 
 ## 区域（Region）
 
-当前有 `japan` / `singapore` / `hongkong` / `usa` 四个区域，各自独立部署一套 Router。**用户、Share、钱包不跨区域共享。**
+一个区域对应一套独立部署的 Router，拥有自己的用户、Share 和钱包。Router 页脚的区域菜单显示本站和最近验证可用的邻居。
 
 ## 延伸阅读
 
