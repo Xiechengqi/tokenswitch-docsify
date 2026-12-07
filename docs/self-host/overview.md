@@ -58,7 +58,7 @@ Turso 模式**不启用 offline writes**：Turso 不可达时写操作返回 `50
 - **数据库备份** —— 业务库里有全部用户、Share、准入数据和平台钱包账本
 - **支付主密钥备份** —— 数据目录下的 `market-payment-master-key`（或 `TOKENSWITCH_ROUTER_MARKET_PAYMENT_MASTER_KEY(S)`）要和数据库**分开**备份。库里已有支付凭据而主密钥缺失时，Router 拒绝启动
 - **时钟准确** —— ingress context 有 ±30s/+5s 的新鲜度窗口，时钟飘了全站请求失败。Router 内建时钟监控（只观测和告警，**不会修改系统时间**）
-- **平台钱包（要收费的话）** —— 你就是 Router Owner（`TOKENSWITCH_ROUTER_OWNER_EMAIL`）：在 Settings 配置充值渠道（首个为 DujiaoPay）、充值维护费和 Provider 平台服务费；先在影子模式用真实商户完成一笔收款验收，再批准切换到启用（单向，不能退回）；之后审核 Provider 提现、线下转 USDT（TRON）并登记交易 ID，处理服务争议和待核对的充值
+- **平台钱包（要收费的话）** —— 你就是 Router Owner（`TOKENSWITCH_ROUTER_OWNER_EMAIL`）：在 Settings 配置充值渠道（如 DujiaoPay、Binance Pay）、充值维护费和 Provider 平台服务费；先用 `shadow` 模式完成 Owner 侧真实收款验收，满足渠道验证和账务健康条件后把官方充值开放为 `enabled`。这个模式只控制充值入口，不决定新订单的资金轨道，也不阻止已有余额流转。之后处理服务争议和待核对的充值。供应商收益成熟后自动进入平台余额，Router Owner 不再审核外部提现或登记线下转账
 - **汇率** —— 不用手工维护：Router 每 15 分钟自动获取 USD/CNY。`TOKENSWITCH_ROUTER_MARKET_USD_CNY_RATE` 只是还没成功获取过时的回退值
 
 ## 管理入口

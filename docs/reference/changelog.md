@@ -9,6 +9,15 @@
 
 ## 重大变更
 
+### 2026-12：Client Market 改为在线 Client 租用
+
+- Client Market 不再采用 SSH 托管装机模型，不出售主机 root 或 shell
+- 卖家出租已在线、已验证并支持 `exclusiveManagement` 的 Client；租户得到隔离工作区
+- 支持 `physicalHostLease` 的 Client 可把自己的实体子域交给租户
+- 供应商外部提现、提现地址和手动收益转入退役；成熟净收益自动进入平台余额
+
+**影响**：旧文档中“Router 用 provision key 登录并安装 Client”的流程不是当前实现。
+
 ### 2026-12：项目更名为 TokenSwitch
 
 两个仓库与全部运行时标识统一改用 TokenSwitch 名称，**不保留旧名兼容**，需要按新名称重新部署：
@@ -27,19 +36,19 @@
 ### 2026-10：付费改走平台钱包
 
 - 每个 Router 用户一个 **USD 平台钱包**，Share Market、Client Market 和所有供应商共用；整数复式账本，USD 是唯一记账货币
-- 充值：Router Owner 配置的内置支付渠道（首个为 DujiaoPay，链上加密货币付款），新渠道先灰度、首笔核实到账后才对所有人开放；到账金额 1–1,000 USD，另付维护费（默认 5%，Owner 可在 0–100% 调整）；只有网关认证查单并核对链上回执后才入账
-- 余额不能提现、不支持自助退款；可以用邮箱验证码免费转给同一 Router 上已验证的用户（默认单笔、每 UTC 日各 5,000 USD）
-- 供应商可以把已成熟的净收入 1:1 转入自己的平台钱包：不收费、不可撤回，转入后不能再提现
-- 新的付费拼车位和付费主机按**日历月**计价：报价不冻结，确认后冻结，授权下发 / 开通成功才扣款；付费拼车位默认 12 小时健康服务时长 + 100 万 Token 试用（可按位子调整），付费主机试用 12 小时；试用不扣钱；可选自动续费
+- 充值：Router Owner 配置的内置加密货币支付渠道（首个为 DujiaoPay，后续加入 Binance Pay），新渠道先灰度、首笔核实到账后才对所有人开放；到账金额 1–1,000 USD，另付维护费（默认 5%，Owner 可在 0–100% 调整）；只有网关认证查单并核对付款回执后才入账
+- 余额不能提现、不支持自助退款；可以转给同一 Router 上已验证的用户；后续版本改用登录密码确认高风险转账，不再使用交易邮箱验证码
+- 供应商成熟净收入后来改为自动计入平台余额；外部提现和手动转入均已退役
+- 新的付费拼车位和付费 Client 按**日历月**计价：报价不冻结，确认后冻结，授权下发 / 工作区开通成功才扣款；付费拼车位默认 12 小时健康服务时长 + 100 万 Token 试用（可按位子调整），付费 Client 试用按上架配置；试用不扣钱；可选自动续费
 - 月租按服务可用时间结算：可用的时段计入供应商收入，Router 观测到不可用的时段和提前结束剩下的部分退回买家钱包
 - 余额不足 → 服务暂停，第 5 天提醒，默认第 7 天终止；不透支、不记欠款
-- 供应商收入只来自已履约的服务：平台服务费默认 10%（上调 7 天后生效、下调立即生效），净收入沉淀 7 天后申请 USDT（TRON）提现，由 Router Owner 审核后线下转账
+- 供应商收入只来自已履约的服务：平台服务费默认 10%（上调 7 天后生效、下调立即生效），净收入沉淀 7 天后自动计入供应商平台余额；外部提现已退役
 - 服务争议：退款回到买家钱包，争议期间冻结相关供应商收入
 - USD/CNY 改为每 15 分钟从 api.exchangerate.fun 获取；`TOKENSWITCH_ROUTER_MARKET_USD_CNY_RATE` 只是还没成功获取过时的回退值，不再能在 Settings 修改
 - 新增环境变量：`TOKENSWITCH_ROUTER_MARKET_PAYMENT_MASTER_KEYS` / `TOKENSWITCH_ROUTER_MARKET_PAYMENT_MASTER_KEY`、`TOKENSWITCH_ROUTER_MARKET_SUSPENDED_TERMINATE_DAYS`
-- 新页面：`/account/wallet/`（平台余额）、`/account/earnings/`（收入与提现）、`/account/provider-settings/`（Provider 设置）、`/wallet-checkout/`（站内付款页）；旧的 `/account/billing`、`/account/payments`、`/account/market-access`、`/account/market-readiness` 自动跳转
+- 新页面：`/account/wallet/`（平台余额）、`/account/provider-settings/?tab=income`（收入与余额）、`/account/provider-settings/`（Provider 设置）、`/wallet-checkout/`（站内付款页）；旧的 `/account/billing`、`/account/payments` 不再提供；`/account/market-access`、`/account/market-readiness` 自动跳到 Provider 设置
 
-**影响**：平台钱包由每个 Router 的 Owner 单独启用 —— 先在影子模式完成真实商户收款验收，再经 Owner 接口批准切换，单向不可回退。启用后旧的供应商直收写接口（账单、收款资料、币安自动到账、供应商授信）返回 `410 Gone`，在另一种模式下发布的付费挂牌要重新发布。按天计价只为已有挂牌和合同保留。
+**影响（已按后续实现校正）**：平台钱包成为新付费发布、报价和购买的唯一资金轨道。旧的供应商直收写接口（账单、收款资料、币安自动到账、供应商授信）已退役，旧资金表只读归档；在旧轨道发布的付费挂牌要重新发布。`disabled / shadow / enabled` 后续被限定为官方充值开放模式，只决定充值是否关闭、仅 Owner 测试或对公众开放，不恢复旧轨道，也不是不可逆的资金模式切换。按天计价只为已有挂牌和合同保留。
 
 ### 交易模型：从 token 计量改为拼车位
 
@@ -126,8 +135,8 @@ Managed OAuth Provider Bundle 必须显式绑定账号。请求**不**按占用�
 | 反代协议 | Anthropic / OpenAI / Gemini 兼容协议保持稳定 |
 | v1 Share 字段 | 不兼容，fail-closed |
 | 旧 Market 端点 | 不兼容，`410 Gone` |
-| 供应商直收写接口（账单、收款资料、币安自动到账、供应商授信） | 平台钱包启用前仍是付费拼车位的资金轨道；启用后 `410 Gone`，只用来了结已有义务 |
-| 平台钱包启用 | 单向，不可回退到旧模式 |
+| 供应商直收写接口（账单、收款资料、币安自动到账、供应商授信） | 已退役；新付费商品只使用平台钱包，旧资金表只读归档 |
+| 官方充值模式 `disabled / shadow / enabled` | 只控制充值入口开放范围，不决定新订单资金轨道，也不阻止已有余额流转 |
 
 ## 文档站本身
 

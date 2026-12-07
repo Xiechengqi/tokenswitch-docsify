@@ -22,7 +22,7 @@ export const prodConfig = {
 // Development (local URLs, watch enabled)
 export const devConfig = {
   ...prodConfig,
-  files: ['CHANGELOG.md', 'docs/**/*', 'dist/**/*'],
+  files: ['upstream/docsify/CHANGELOG.md', 'docs/**/*', 'dist/**/*'],
   port: 3000,
   rewriteRules,
   reloadDebounce: 1000,
@@ -30,7 +30,7 @@ export const devConfig = {
   server: {
     ...prodConfig.server,
     routes: {
-      '/changelog.md': path.resolve(__dirname, 'CHANGELOG.md'),
+      '/changelog.md': path.resolve(__dirname, 'upstream/docsify/CHANGELOG.md'),
       '/dist': path.resolve(__dirname, 'dist'),
       '/node_modules': path.resolve(__dirname, 'node_modules'), // Required for automated Vue tests
     },

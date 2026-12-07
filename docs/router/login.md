@@ -1,14 +1,28 @@
-# 邮箱登录
+# 登录与密码
 
-Router 没有密码，只用邮箱验证码。邮件通过 Resend 发送。
+Router 默认使用邮箱验证码登录，也可以设置登录密码后用密码登录。邮件通过 Resend 发送。
 
-## 登录流程
+## 邮箱验证码登录
 
 1. 站点右上角「登录」
 2. 填邮箱
 3. 收 6 位验证码
 4. 输回去
 5. Router 签发 access token + refresh token
+
+验证码登录仍然是验证邮箱所有权的基础流程。未注册或尚未设置密码的邮箱不能直接用密码登录。
+
+## 登录密码
+
+完成验证码登录后，可以在用户菜单里设置登录密码：
+
+- 6–128 个 Unicode 字符，最多 512 个 UTF-8 字节
+- 不强制大小写、数字或符号组合
+- 设置或修改时需要正常登录，不需要原密码或二次邮箱验证
+- 修改密码会撤销此前所有浏览器 Session，需要用新密码重新登录
+- 忘记密码时，重新用邮箱验证码登录后再设置新密码
+
+登录密码也用于确认钱包中的高风险操作，例如首次转给某个收款人、500 美元及以上转账、卡密交付或导出、Owner 财务写入。它不是每次转账都要输入的“交易验证码”。
 
 ## Token 有效期
 
@@ -32,9 +46,7 @@ Access token 过期后用 refresh token 自动续，30 天内不用重新收验�
 | 单来源每小时发码 | 10 | `TOKENSWITCH_ROUTER_AUTH_SOURCE_HOURLY_LIMIT` |
 | 单挑战最多输错 | 5 次 | `TOKENSWITCH_ROUTER_AUTH_MAX_VERIFY_ATTEMPTS` |
 
-另外还有一层通用的认证滥用防护：**10 分钟内 10 次失败 → 封禁 1 小时**。
-
-触发限流返回 `429`，等冷却过去再来。
+密码登录和网页改密另有独立的持久化尝试预算。触发限流返回 `429`，等冷却过去再来。
 
 ## 相关端点
 
@@ -42,6 +54,7 @@ Access token 过期后用 refresh token 自动续，30 天内不用重新收验�
 | --- | --- |
 | `POST /v1/auth/email/request-code` | 请求验证码 |
 | `POST /v1/auth/email/verify-code` | 校验并换 session |
+| `POST /v1/auth/password/login` | 密码登录 |
 | `POST /v1/auth/session/refresh` | 续期 |
 | `GET /v1/auth/session/me` | 当前身份 |
 | `POST /v1/auth/session/logout` | 登出 |
@@ -64,7 +77,7 @@ Token 在 Router 侧**以明文列存储**（为了支持在 UI 里重复展示�
 
 平台钱包的余额转账要求**收发双方**都用邮箱验证码登录过这个 Router。系统自动创建的账号、只靠旧 Session 或 API Token 使用的账号都不算；在这项要求上线前登录过的，需要退出后用验证码重新登录一次。
 
-转账本身还要再收一次 6 位邮箱验证码，见 [钱包与计费](/share-market/billing)。
+转账本身不再发送交易邮箱验证码。首次转给某个收款人、500 美元及以上转账等高风险操作会要求输入登录密码，见 [钱包与计费](/share-market/billing)。
 
 ## 聊天室的额外限制
 

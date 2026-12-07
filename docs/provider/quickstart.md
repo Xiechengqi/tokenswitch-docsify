@@ -6,19 +6,17 @@
 
 ## 前提
 
-- 一台能长期开着的 Linux 服务器（VPS、NAS、家用机都行）
+- 一台能长期开着的 Linux 服务器（VPS、NAS、家用机都行），或一个已接入 Router 的在线 Client
 - 至少一份可用的上游凭据
 - 一个邮箱
 
-没有服务器？去 [Client Market 租一台](/client-market/rent-host)，Router 会帮你把 Client 装好，然后从第 3 步继续。
+没有服务器？去 [Client Market 租一个在线 Client](/client-market/rent-host)。你得到的是隔离工作区，不是 SSH 主机；拿到后直接从第 2 步继续。
 
 ## 1. 装 Client
 
 ```bash
-printf '%s\n' "你的Web密码" | bash install-client.sh \
-  https://jptokenswitch.cc \
-  you@example.com \
-  --password-stdin
+printf '%s
+' "你的Web密码" | bash install-client.sh   https://jptokenswitch.cc   you@example.com   --password-stdin
 ```
 
 脚本会下载 `tokenswitch-client` 二进制、初始化配置、注册到 Router 并启动一次。
@@ -61,13 +59,13 @@ Share 是对外的入口。绑定一个或多个账号，Router 给它分配子�
 
 然后创建拼车位（最多 20 个），每个独立配置：
 
-- Token 限额与重置周期
+- Token 或美元等值用量额度与重置周期
 - 并发限额
 - 每月 USD 价格（留空 = 免费位）
-- 付费位的试用：试用时间（默认 12 小时）与试用 Token 额度（默认 100 万）
+- 付费位的试用：试用时间（初始默认 12 小时）与试用预算（Token 位初始默认 100 万 Token，美元等值位初始默认 1 美元等值）
 - 免费位的服务期限（1–365 天，或无固定期限）；付费位按月续
 
-要开付费位，先做第 7 步：提现地址有 24 小时冷静期，没过冷静期发布不了付费位。
+发布付费位只要求有效供应商身份，不再需要外部提现地址。
 
 详见 [挂到市场](/provider/listing)。
 
@@ -79,25 +77,15 @@ Share 是对外的入口。绑定一个或多个账号，Router 给它分配子�
 
 准入只决定谁能租；付费服务由买家从平台钱包付，不用你授信。在 **账户 → Provider 设置**（`/account/provider-settings/`）管理。详见 [准入策略](/provider/access)。
 
-## 7. 设置提现地址（收费的话）
-
-在 **账户 → 收入与提现**（`/account/earnings/`）保存一个 **USDT（TRON）** 提现地址：
-
-- 保存要用邮箱验证码确认
-- 新地址有 **24 小时**冷静期，过了才能用
-- 地址可用之前，付费位和付费主机都发布不了
-
-「Provider 设置」里的联系信息只是方便租户联系你，**不是**收款账户。
-
-## 8. 等人来租，然后收钱
+## 7. 等人来租，然后收入自动到账
 
 - 试用期（默认 12 小时健康服务时长）不扣买家的钱，也不产生你的收入
 - 试用结束，从买家的平台钱包扣第一个月，之后按月续
 - 服务可用的时段逐段确认为你的收入，扣平台服务费（默认 10%）；不可用的时段退回买家
-- 每笔收入沉淀 **7 天**后可申请提现
-- 申请 USDT（TRON）提现 → Router 管理员审核 → Router Owner 线下转账
+- 每笔净收入沉淀 **7 天**后自动计入你的平台余额
+- 余额可以继续消费、按邮箱转账，或发行成卡密出售；不能外部提现
 
-详见 [收入与提现](/provider/billing)。
+详见 [收入与余额](/provider/billing)。
 
 ## 关键取舍
 

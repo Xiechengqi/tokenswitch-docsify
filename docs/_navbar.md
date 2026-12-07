@@ -10,7 +10,7 @@
 
   - [想用 token](/share-market/quickstart)
   - [想出 token](/provider/quickstart)
-  - [想出/租主机](/client-market/overview)
+  - [出租/租用在线 Client](/client-market/overview)
   - [想自部署](/self-host/overview)
 
 - 仓库

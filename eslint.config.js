@@ -16,7 +16,6 @@ export default [
       'node_modules',
       // Files
       '**/*.md',
-      'CHANGELOG.md',
       'emoji-data.*',
       'HISTORY.md',
     ],

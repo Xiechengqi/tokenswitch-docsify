@@ -22,11 +22,11 @@
 
 旧模型：平台抽 10% + 5%，供应商通过 Gate.io 提现，系统维护一本 `ledger`（`user_cash` / `user_reserved` / `client_payable` / `payout_reserved` / `fee_revenue`）。这些表随 Token Market 一起被物理删除。
 
-**替代**：先被下面的「供应商直收」取代，现在是 Router 内建的**平台钱包** —— 一套重新设计的账本：买家充值时付维护费（默认 5%），供应商从已履约收入里付平台服务费（默认 10%），提现是 USDT（TRON）、由 Router Owner 审核后线下转账，不再经过 Gate.io。见 [钱包与计费](/share-market/billing) 和 [收入与提现](/provider/billing)。
+**替代**：先被下面的「供应商直收」取代，现在是 Router 内建的**平台钱包** —— 一套重新设计的账本：买家充值时付维护费（默认 5%），供应商从已履约收入里付平台服务费（默认 10%），供应商净收益沉淀后自动进入平台余额，不再经过 Gate.io，也不再提供外部提现。见 [钱包与计费](/share-market/billing) 和 [收入与余额](/provider/billing)。
 
 ## 供应商直收：赊账、预存、账单与线下付款
 
-**状态：被平台钱包取代。** 一个 Router 的 Owner 启用平台钱包之前，付费拼车位仍走这条轨道（Client Market 的新付费主机此时不开放购买）；启用之后它只用来了结已有的账，写操作返回 `410 Gone`。
+**状态：完全退役。** 它不再是任何模式下的新购买资金轨道。新的付费发布、报价和购买只使用平台钱包；旧资金表只读归档，运行时代码不再写入。
 
 旧模型（2026-08 的文档里叫「赊账账户」）：
 
@@ -38,13 +38,14 @@
 
 现在：
 
-- 财务模式为 `disabled` / `shadow` 时，这条轨道仍在，用来处理旧挂牌和旧合同；`shadow` 只多出 Router Owner 的测试充值
-- 切到 `enabled`（单向，不可回退）后：旧的账单、收款资料、币安自动到账和供应商授信的写接口统一返回 **`410 Gone`**；在另一种模式下发布的付费挂牌要由供应商重新发布才能被租
-- Web 界面已经围绕平台钱包：`/account/billing` 跳到 `/account/wallet/`，`/account/payments`、`/account/market-access`、`/account/market-readiness` 跳到 `/account/provider-settings/`
+- 新付费发布、报价和购买只接受 `platform_wallet` 资金轨道；旧 `legacy_provider` 报价不能购买，供应商必须重新发布付费挂牌
+- `disabled / shadow / enabled` 只是官方充值开放模式：`disabled` 关闭充值，`shadow` 只允许 Router Owner 测试，`enabled` 对公众开放。它不恢复旧的供应商直收轨道，也不阻止已有余额消费、转账或结算
+- 旧的账单、收款资料、币安自动到账和供应商授信写接口已经退役；旧资金表只读归档
+- Web 界面已经围绕平台钱包：旧的 `/account/billing` 与 `/account/payments` 不再提供；`/account/market-access`、`/account/market-readiness` 跳到 `/account/provider-settings/`
 - 新挂牌按日历月计价；按天计价只为已有挂牌和合同保留
 - 汇率改为每 15 分钟自动获取，`TOKENSWITCH_ROUTER_MARKET_USD_CNY_RATE` 只是还没成功获取过时的回退值
 
-**替代**：[钱包与计费](/share-market/billing)（买家）和 [收入与提现](/provider/billing)（供应商）。
+**替代**：[钱包与计费](/share-market/billing)（买家）和 [收入与余额](/provider/billing)（供应商）。
 
 ## 市场签发的 API Key
 
@@ -118,6 +119,18 @@ camelCase 和 snake_case 两套写法都 **fail-closed**。它们不会被静默
 
 **替代**：`userGrants` 是授权用户、来源和个人配额的唯一真值，通过「授权用户与配额 / 添加授权用户」统一维护。
 
+## 供应商外部提现与提现地址
+
+**状态：完全退役。**
+
+在平台钱包的过渡阶段，供应商曾需要填写 USDT（TRON）提现地址，收入沉淀后提交提现申请，由 Router Owner 审核并线下转账。该流程已经移除：
+
+- 提现申请、审批、付款登记、提现地址和地址验证码接口返回 `410 PROVIDER_PAYOUTS_RETIRED`
+- 手动收益转入余额接口返回 `410 MANUAL_EARNING_CONVERSIONS_RETIRED`
+- 发布付费 Share 或 Client 不再要求提现地址或 24 小时冷静期
+
+**替代**：成熟净收益在 7 天沉淀后自动计入同一用户的平台余额。余额可消费、按邮箱转账或发行卡密，不能外部提现。见 [收入与余额](/provider/billing)。
+
 ## Gateway 不是它的替代
 
 有一个容易混淆的地方：`/v1/gateways/register`、`/v1/gateway/*` 和 `/_gateway/proxy/*` **存在**，但它不是重生的 Token Market。
@@ -133,8 +146,8 @@ camelCase 和 snake_case 两套写法都 **fail-closed**。它们不会被静默
 | Tauri 桌面应用 | `tokenswitch-client`（Rust 单二进制 + Web UI） |
 | 独立 Token Market 服务 | Router 内建 Share Market |
 | 市场签发的 `sk-...` key | Router 用户 API Token |
-| Token Market 充值 + 余额 + 抽成 + Gate.io 提现 | 平台钱包：充值 + 维护费，平台服务费，USDT（TRON）提现由 Router Owner 线下转账 |
-| USD 赊账 + 线下付款 + 供应商确认（供应商直收） | 平台钱包（Owner 启用后） |
+| Token Market 充值 + 余额 + 抽成 + Gate.io 提现 | 平台钱包：充值 + 维护费，平台服务费，成熟收益自动进入封闭余额 |
+| USD 赊账 + 线下付款 + 供应商确认（供应商直收） | 平台钱包（新付费商品的唯一资金轨道） |
 | 按 token 计量计费 | 按拼车位月价，付费位先按健康服务时长试用 |
 | 按天计价、按健康服务秒数计费 | 按日历月计价（按天只为已有挂牌和合同保留） |
 | `for_sale` / `shared_with_emails` / `acl` | `freeAccess` / `userGrants` |

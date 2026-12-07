@@ -41,13 +41,13 @@ Usage 页记录完整的请求生命周期：
 | --- | --- |
 | `/account/provider-usage` | 你作为供应商被消费的用量 |
 | `/account/consumer-usage` | 你作为买家消费的用量 |
-| `/account/earnings/` | 收入与提现：沉淀中 / 可提现 / 提现中、收入明细、冻结中的收入 |
+| `/account/provider-settings/?tab=income` | 收入与余额：沉淀中、累计到账、收入明细、冻结中的收入 |
 | `/account/provider-settings/` | Provider 设置：联系信息、准入策略、准入申请 |
-| `/account/share/` | Share 市场租用的只读视图（供应商视角能看到你的租客） |
+| `/account/rentals/` | 两个市场租用的统一视图（供应商视角能看到自己的租客） |
 | `/clients` | 你的 Client 在线状态，可开控制台和终端 |
 | `/share-market` →「我的挂售」 | 你的挂牌和拼车位状态 |
 
-用量 observation 只有脱敏信息：Share、模型、状态、延迟、token 数、地域，**不含**下游用户的 API key。钱的记录在平台钱包账本和「收入与提现」里，和用量分开。
+用量 observation 只有脱敏信息：Share、模型、状态、延迟、token 数、地域，**不含**下游用户的 API key。钱的记录在平台钱包账本和「收入与余额」里，和用量分开。
 
 ## 该盯什么
 
@@ -55,9 +55,9 @@ Usage 页记录完整的请求生命周期：
 
 `/clients` 页的状态是 `online` / `reconnecting` / `offline` / `disabled`。记住 **Router 不会替你重启进程**，`offline` 要你自己处理。
 
-**冻结与争议。** 买家对服务发起争议时，相关收入会被冻结，到「收入与提现」看「冻结中的收入」和原因。
+**冻结与争议。** 买家对服务发起争议时，相关收入会被冻结，到「收入与余额」看「冻结中的收入」和原因。
 
-**Token 限额触顶。** 租客频繁撞限额说明定价档位没配好，考虑调整。
+**用量额度触顶。** 租客频繁撞限额说明定价档位没配好，考虑调整。
 
 ## 日志
 
@@ -71,5 +71,5 @@ Client 的进程日志可以从 Router 拉：
 ## 延伸阅读
 
 - [挂到市场](/provider/listing)
-- [收入与提现](/provider/billing)
+- [收入与余额](/provider/billing)
 - [安全与边界](/reference/security)

@@ -118,6 +118,45 @@ for (const page of relPages) {
   }
 }
 
+// ------------------------------------------------------- product-fact drift ---
+// These phrases represented implementations that no longer exist. Keep the
+// check deliberately narrow: historical pages may mention them as history, but
+// the exact current-user instructions below must never come back in live docs.
+const staleProductPhrases = [
+  '收入与提现',
+  '申请 USDT（TRON）提现',
+  '提现地址有 24 小时',
+  'Router 自动装好 Client',
+  'Router 会帮你把 Client 装好',
+  'idle ──► locked',
+  '/account/earnings/',
+  '付费主机试用固定',
+  '登录用邮箱验证码，没有密码',
+  'TOKENSWITCH_ROUTER_IP_INTEL_ENDPOINTS',
+  'Router 没有密码，只用邮箱验证码',
+  '转账本身还要再收一次 6 位邮箱验证码',
+  '系统给你的邮箱发 6 位验证码',
+  '平台钱包由每个 Router 的 Owner 单独启用',
+  '启用前付费拼车位仍按旧的',
+  '付费位仍按旧的供应商预存与授信结算',
+  '切换是单向的',
+  '单向，不可回退',
+  '平台钱包启用前仍是付费拼车位的资金轨道',
+  '钱包启用前发布的付费',
+  '试用期内 Token 上限默认 100 万',
+  '/account/billing` 会自动跳',
+];
+
+for (const page of relPages) {
+  if (retired.has(page)) continue;
+  const text = readFileSync(join(DOCS, page), 'utf8');
+  for (const phrase of staleProductPhrases) {
+    if (text.includes(phrase)) {
+      fail(`docs/${page}: stale product fact ${JSON.stringify(phrase)}; update the live wording or move it to an explicitly historical note`);
+    }
+  }
+}
+
 // ------------------------------------------------------------------ report ---
 console.log(
   `checked ${relPages.length} pages (${retired.size} retired stubs, ${sidebarRoutes.size} sidebar entries)`,

@@ -1,54 +1,33 @@
 # 角色与入门路径
 
-先确认你是哪一类人，再决定读哪一章。
+TokenSwitch 里常见有五种身份。同一个人可以同时拥有多种身份。
 
-## 我想用别人的 token
-
-你有 Claude Code / Codex CLI / Gemini CLI，缺可用额度。
-
-在 Share Market 上租一个拼车位，拿到一个 Share URL，填进 CLI 的环境变量就能用。付费位从你的平台钱包按月扣款，一般先有一段试用（默认 12 小时健康服务时长，不扣钱），试着不合适可以换。
-
-→ [租 Share 快速上手](/share-market/quickstart)
-
-## 我有 token，想分给别人用
-
-你手上有 Claude / Codex / Gemini 的订阅或 API key，用不满。
-
-在自己的机器上跑 `tokenswitch-client`，把账号配好、建 Share、挂到 Share Market 上，设定拼车位价格和限额。**你的 API key 和 OAuth token 始终留在你自己的机器上，加密存储，不上传 Router。**
-
-收入按履约记进 Router 的平台账本，扣平台服务费后沉淀 7 天，再申请 USDT（TRON）提现。
-
-→ [Share Owner 快速上手](/provider/quickstart)
-
-## 我有闲置服务器
-
-你有一台闲置的 Linux 服务器，想租出去或者想租一台来跑 Client。
-
-Client Market 撮合主机供给：Host Provider 提供机器，Router 自动装好 `tokenswitch-client`，租用方拿到一台可直接用的 Client。
-
-→ [Client Market 概览](/client-market/overview)
-
-## 我要自己部署一整套
-
-你不想用公共 Router，想在自己的域名下跑一套完整系统。
-
-需要一台公网服务器（Router，要 wildcard DNS）加至少一台跑 Client 的机器。
-
-→ [自部署概览](/self-host/overview)
-
-## 我只是想搞清楚它是怎么工作的
-
-→ [架构](/intro/architecture) → [关键概念](/intro/concepts) → [安全与边界](/reference/security)
-
-## 角色和组件的对应关系
-
-| 角色 | 谁来做 | 跑什么 |
+| 角色 | 你是谁 | 入口 |
 | --- | --- | --- |
-| 买家（租位/租机） | 用 Code Agent CLI 的人 | 只用 CLI，不装任何东西 |
-| Share Owner | 有 token 的人 | `tokenswitch-client` |
-| Host Provider | 有服务器的人 | 由 Router 自动部署 `tokenswitch-client` |
-| Router / Market 运营方 | 站点运营者 | `tokenswitch-router` |
+| 买家 | 想租用别人的 token 能力 | [租 Share 快速开始](/share-market/quickstart) |
+| Share Owner | 有 Claude / Codex / Gemini 订阅，想分享或出租 | [Share Owner 快速开始](/provider/quickstart) |
+| Client 卖家 | 已有在线 Client，想出租它的能力和出口 | [出租 Client](/client-market/host-provider) |
+| Client 租户 | 没有合适机器或需要特定出口，想租在线 Client | [租用 Client](/client-market/rent-host) |
+| Router Owner | 自己部署一个 Router / Region | [自部署概览](/self-host/overview) |
 
-买家不需要安装任何东西。Share Owner 和 Host Provider 跑的是同一个程序，区别只在于谁来装、谁来管。
+## 买家
 
-运营方里有一个 **Router Owner**（`TOKENSWITCH_ROUTER_OWNER_EMAIL` 指定的账号）：它决定这个 Router 是否启用平台钱包，配置充值渠道、充值维护费和平台服务费，并对供应商提现做线下转账登记。别和 Share Owner 混淆。
+买家不需要安装 `tokenswitch-client`。你在 Router 上注册账号、充值平台余额或使用免费位，然后把 Share URL 和 Router 用户 API Token 配进自己的 CLI。
+
+## Share Owner
+
+Share Owner 运行 `tokenswitch-client`，添加 Provider 和账号，创建 Share，再决定私有分享、免费公开或挂到 Share Market。
+
+如果没有合适机器，可以先去 Client Market 租一个在线 Client。你租到的是隔离工作区，不是 SSH 主机。
+
+## Client 卖家
+
+Client 卖家把自己已经在线、已验证并支持独占管理的 Client 挂到 Client Market。租期内卖家不能使用这台 Client 的业务能力；租户得到应用层工作区。卖家不提供 root、SSH 或主机控制台。
+
+## Client 租户
+
+Client 租户按月使用卖家的在线 Client 和出口 IP。租户可以配置 Provider、Account 和 Share，也可以经营自己的 Share Market 车位，但不能取得主机 shell、Web Terminal 或 installation 私钥。
+
+## Router Owner
+
+Router Owner 部署 `tokenswitch-router`，配置域名、支付渠道、钱包政策和市场参数。Router Owner 能看到必要的运营和审计信息，但看不到 Client 本地加密保存的上游凭据明文。

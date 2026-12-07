@@ -44,7 +44,7 @@ TOKENSWITCH_ROUTER_RESEND_FROM=noreply@example.com
 - **走 Cloudflare 代理时**，`TOKENSWITCH_ROUTER_SSH_PUBLIC_ADDR` 要填**源站 IP:端口** —— Cloudflare 不代理 2222，Client 必须直连源站建 SSH 隧道
 - `TOKENSWITCH_ROUTER_RESEND_API_KEY` 不配就发不出验证码，**没人能登录**
 - `TOKENSWITCH_ROUTER_RESEND_FROM` 留空时默认 `noreply@{TUNNEL_DOMAIN}`
-- `TOKENSWITCH_ROUTER_OWNER_EMAIL` 就是 **Router Owner**：平台钱包的财务模式、充值渠道、费率和提现付款登记只有这个账号能改
+- `TOKENSWITCH_ROUTER_OWNER_EMAIL` 就是 **Router Owner**：平台钱包的财务模式、充值渠道、费率和争议处理只有这个账号能改
 - 没用环境变量配置支付主密钥时，首次启动会在数据目录生成 `market-payment-master-key`（加密支付渠道凭据用），**和数据库分开备份**；库里已有支付凭据而它丢了，凭据就解不开，Router 也会拒绝启动
 
 完整变量表见 [Router 环境变量](/reference/router-env)。
@@ -135,12 +135,6 @@ TOKENSWITCH_ROUTER_ALERT_TELEGRAM_MIN_SEVERITY=warning
 ```
 
 运维告警的 Telegram 配置和**用户通知**的 Telegram Bot（`TOKENSWITCH_ROUTER_TELEGRAM_BOT_*`）是两套独立配置。
-
-## 一个隐私提醒
-
-`TOKENSWITCH_ROUTER_IP_INTEL_ENDPOINTS` 用于 Client Market 的主机 IP 情报查询。**每台登记主机的 IP 都会发到这些端点。**
-
-默认是三个内置 `http://` 源站。生产部署应该自建，或者换成你信任的、可以拿到你全量主机清单的一方。缺 scheme 时按 `https://` 处理；仍用 `http://` 时启动会打印告警。结果缓存 6 小时。
 
 ## 自升级
 

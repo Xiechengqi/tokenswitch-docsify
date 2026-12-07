@@ -44,10 +44,12 @@ wget https://github.com/Xiechengqi/tokenswitch-router/releases/download/latest/t
 
 Router：
 
-- `ARCHITECTURE.md` — 架构真值来源
+- `docs/README.md` — 全部文档的索引（带状态标记）
+- `docs/architecture/overview.md` — 架构真值来源
 - `README.md` — 完整环境变量表、API 端点分组、部署
-- `PROTOCOL.md` — 协议线格式。第 14 节说明节点发现及各 Router 的 `GET /v1/federation/directory` 目录接口
-- `docs/market-platform-wallet-implementation.md` — 平台钱包、充值渠道、服务费与提现的实现和上线清单
+- `docs/architecture/protocol.md` — 协议线格式。第 14 节说明节点发现及各 Router 的 `GET /v1/federation/directory` 目录接口
+- `docs/wallet/market-platform-wallet.md` — 平台钱包当前契约
+- `docs/history/market-platform-wallet-implementation.md` — 平台钱包实施过程归档
 
 Client：
 

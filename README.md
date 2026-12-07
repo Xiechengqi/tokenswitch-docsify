@@ -24,6 +24,10 @@ Claude Code / Codex CLI / Gemini CLI 直连。没有代充、没有 API key 转�
 | Router 控制台 | `docs/router/` |
 | 名词、FAQ、环境变量 | `docs/reference/` |
 
+## 上游元数据
+
+本仓库 fork 自 docsify。上游项目的 `CHANGELOG.md`、`CONTRIBUTING.md` 和 `SECURITY.md` 保留在 `upstream/docsify/`，避免与 TokenSwitch 产品文档混在仓库根目录。
+
 ## 本地预览
 
 ```bash

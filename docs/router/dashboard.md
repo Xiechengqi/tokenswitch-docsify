@@ -20,12 +20,12 @@ Router 自带一个公开 Web 面板，访问区域站点根路径即可（如 `
 
 ## 登录后
 
-登录用邮箱验证码，见 [邮箱登录](/router/login)。
+登录默认用邮箱验证码，也可以设置登录密码，见 [登录与密码](/router/login)。
 
 | 页面 | 内容 |
 | --- | --- |
 | `/share-market` | Share Market：选购拼车位 /「我的租用」/「我的挂售」 |
-| `/client-market` | Client Market：主机目录、「我的主机」、「Client 租用」 |
+| `/client-market` | Client Market：在线 Client 目录、「我的挂售」、「Client 租用」 |
 | `/clients` | 你的 Client 列表，可开控制台和终端 |
 | `/account` | 账户首页 |
 | `/account/api-keys` | 你的 API Token（调用所有 Share 用的那个） |
@@ -33,12 +33,11 @@ Router 自带一个公开 Web 面板，访问区域站点根路径即可（如 `
 | `/account/provider-usage` | 作为供应商的用量 |
 | `/account/consumer-usage` | 作为买家的用量 |
 | `/account/wallet/` | 平台余额：充值、转账、充值记录、钱包流水、服务争议 |
-| `/account/earnings/` | 收入与提现（有供应商身份或收入记录才显示） |
-| `/account/share/` | Share 市场租用的只读视图（用户 / 供应商两个视角） |
-| `/account/client/` | Client 市场租用的只读视图（用户 / 供应商两个视角） |
+| `/account/provider-settings/?tab=income` | 收入与余额（有供应商身份或收入记录时使用） |
+| `/account/rentals/` | Share 市场和 Client 市场租用的统一视图，可按市场过滤 |
 | `/account/provider-settings/` | Provider 设置：联系信息、准入策略、准入申请 |
 
-旧地址会自动跳转：`/account/billing` → `/account/wallet/`（带 `?tab=receivables` 的跳到 `/account/earnings/`）；`/account/payments`、`/account/market-access`、`/account/market-readiness` → `/account/provider-settings/`；`/account/rentals` → `/account/client/`。
+旧地址中，`/account/share/`、`/account/client/` 会跳到 `/account/rentals/`；`/account/market-access`、`/account/market-readiness` 会跳到 `/account/provider-settings/`。旧 `/account/billing` 和 `/account/payments` 已删除，不再提供。
 
 ## Client 控制台与终端
 
@@ -48,7 +47,7 @@ Router 自带一个公开 Web 面板，访问区域站点根路径即可（如 `
 
 「终端」是把 Client 的 Web URL 加上 `?view=terminal&embed=1` 打开。`embed=1` 让 Client 前端隐藏自己的页头和状态条，只渲染终端画布，窗口标题栏由 Router 这侧提供。
 
-> 这条链路和 Client Market 里 **Host Provider 的 Web 终端**是两回事。后者是 Router 起 `ssh` 子进程连到主机，只有 Host Provider 本人能开。
+> Client Market 租约开始后，所有身份的物理控制台和 Web Terminal 都会关闭。这里描述的是你自己的、未出租 Client 的管理入口。
 
 ## 通知
 
@@ -58,9 +57,11 @@ Telegram 未绑定或 Bot 未就绪时开不了，服务端执行相同约束。
 
 ## 公开数据的边界
 
-Router 公开的事件数据包含完整邮箱和安全的原始错误。旧的供应商直收轨道（赊账 / 账单）还会公开账单金额、收款方式与联系方式、付款 reference、凭证 URL 和争议原因。
+Router 公开面会展示部分供给、健康和交易对手信息：Share Market 的挂牌 owner 邮箱、Client 的 owner / 卖家邮箱，以及安全的公开错误信息。Client Market 的租户邮箱不公开，只有该租约的卖家、租户本人和 Router 管理员可见。公开服务事件使用字段白名单，不发布买家身份、钱包余额、付款 reference 或私有争议。
 
-**平台钱包的数据不公开**：余额、充值、钱包流水、转账、收入和提现地址只有你本人能看（Router 运营方处理充值核对、提现和争议时能看到相关记录），接口禁止缓存。
+旧的供应商直收轨道（赊账 / 账单）历史事件可能仍包含当时公开发布过的账单金额、收款方式与联系方式、付款 reference、凭证 URL 和争议原因。它们只是历史证据。
+
+**平台钱包的数据不公开**：余额、充值、钱包流水、转账和收入只有你本人能看（Router 运营方处理充值核对和争议时能看到相关记录），接口禁止缓存。
 
 **唯一的保密例外**（绝不出现在数据库、API、日志或 UI 里）：API Key、OAuth / Session token、Cookie、Authorization、密码、secret、私钥、SSH / lease 凭据。
 
@@ -77,7 +78,7 @@ Router 管理员另有两个入口：
 
 普通用户看不到。
 
-`/settings` 的市场分类里还有「平台钱包」：财务模式、充值渠道、维护费与转账限额、Provider 平台服务费、待核对充值、提现线下转账、服务争议。财务配置只有 Router Owner（`TOKENSWITCH_ROUTER_OWNER_EMAIL`）能改。
+`/settings` 的市场分类里还有「平台钱包」：财务模式、充值渠道、维护费与转账限额、Provider 平台服务费、待核对充值、服务争议。财务配置只有 Router Owner（`TOKENSWITCH_ROUTER_OWNER_EMAIL`）能改。
 
 ## 延伸阅读
 

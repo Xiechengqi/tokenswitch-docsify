@@ -23,14 +23,14 @@
   - [挂售拼车位](/provider/listing)
   - [定价与服务期限](/provider/pricing)
   - [市场准入](/provider/access)
-  - [收入与提现](/provider/billing)
+  - [收入与余额](/provider/billing)
   - [看用量](/provider/dashboard)
 
-- Client Market（出主机 / 租主机）
+- Client Market（出租 / 租用在线 Client）
 
   - [概览](/client-market/overview)
-  - [出租主机](/client-market/host-provider)
-  - [租用主机](/client-market/rent-host)
+  - [出租 Client](/client-market/host-provider)
+  - [租用 Client](/client-market/rent-host)
 
 - 路由公开面
 

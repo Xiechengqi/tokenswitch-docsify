@@ -120,7 +120,7 @@ Client 侧生效上限取 `min(Client 本地配置, Router 声明值)`，所以�
 | `403` | 准入不通过 | 到 Share Market「我的租用」看租约是否还有效、是否因余额不足被暂停 |
 | `413` | 请求体超限 | 减小上下文或附件 |
 | `503 connection-lost-cached` | Owner 的机器离线 | 到市场页看在线状态，等或换位子 |
-| 429 类错误 | 撞到并发或 Token 限额 | 看 `/account/consumer-usage` |
+| 429 类错误 | 撞到并发或用量额度 | 看 `/account/consumer-usage` |
 
 区分「你的问题」和「对面的问题」：`/v1/models` 通但推理不通，多半是 Owner 那边上游的事；`/v1/models` 就不通，先查自己的 Token 和租约。
 

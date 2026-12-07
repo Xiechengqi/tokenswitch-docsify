@@ -10,7 +10,7 @@ TokenSwitch 是一组开源工具，让**手上有 AI 编程订阅额度的人**
 | --- | --- | --- |
 | **Client** | `tokenswitch-client` | 跑在 Owner 自己的机器上，持有上游账号凭据，本地反代，通过隧道接入 Router |
 | **Router** | `tokenswitch-router` | 公网入口，子域名反代、SSH 反向隧道、签名校验与身份注入 |
-| **Client / Share Market** | `tokenswitch-router`（内建） | 拼车位挂售与租用（Share Market）、服务器供给与租用（Client Market），以及两边共用的平台钱包 |
+| **Client / Share Market** | `tokenswitch-router`（内建） | 拼车位挂售与租用（Share Market）、在线 Client 供给与租用（Client Market），以及两边共用的平台钱包 |
 
 Router 与两个 Market 是**同一个进程**，不是三个服务。和钱有关的逻辑全部在这个进程里，Client 不碰钱。
 
@@ -45,18 +45,18 @@ tokenswitch-client（跑在 Owner 的机器上）
 
 ```text
 买家充值到平台钱包（另付维护费，默认 5%）
- → 租用：报价 → 确认 → 授权下发 / 主机开通成功后才扣款
- → 付费位先试用（默认 12 小时健康服务时长），试用不扣钱
- → 之后按日历月扣款，可选自动续费；余额不足就暂停服务
+ → 租用：报价 → 确认；试用不扣钱，选择试用后继续时才要求首期余额
+ → 试用结束或正式服务开通后按日历月扣款，可选自动续费；余额不足就暂停服务
  → 服务可用的时段计入供应商收入（平台服务费默认 10%），不可用的时段退回买家钱包
- → 收入沉淀 7 天 → 供应商申请 USDT（TRON）提现 → Router Owner 审核后线下转账
+ → 立即退租按已交付时长与本周期额度消耗取高结算，剩余租金按车位条款返还
+ → 净收入沉淀 7 天 → 自动计入供应商平台余额
 ```
 
-余额不能提现，但可以免费转给同一 Router 上的其他用户。记账只用 USD，人民币只是近似显示。服务争议由 Router 管理员处理，退款回到钱包。
+余额不能外部提现，但可以消费、免费转给同一 Router 上的其他用户，或发行成卡密出售。记账只用 USD，人民币只是近似显示。服务争议由 Router 管理员处理，退款回到钱包。
 
-免费拼车位和免费主机不经过钱包。
+免费拼车位和免费 Client 租约不经过钱包。
 
-> 平台钱包由每个 Router 的 Owner 单独启用（完成真实收款验收后批准切换，单向不可回退），启用前付费拼车位仍按旧的「买家 × 供应商」预存与授信结算，Client Market 的新付费主机暂不开放购买；启用后统一走平台钱包，旧的赊账、账单和线下付款只用来了结已有的账。详见 [钱包与计费](/share-market/billing) 和 [收入与提现](/provider/billing)。
+> 新付费发布、报价和购买统一走平台钱包；旧的供应商直收资金轨道已经退役，不再作为任何模式下的新购买轨道。Router Owner 的 `disabled / shadow / enabled` 只是官方充值开放模式，决定充值是否关闭、仅 Owner 测试或对公众开放；它不控制已有余额的消费、转账和收入结算。若充值暂未开放，已有余额仍可使用，没有余额的用户要等 Owner 开放充值。详见 [钱包与计费](/share-market/billing) 和 [收入与余额](/provider/billing)。
 
 ## 多区域
 
@@ -66,7 +66,7 @@ tokenswitch-client（跑在 Owner 的机器上）
 
 - **想用别人的额度** → [租 Share 快速开始](/share-market/quickstart)
 - **手上有额度想共享出去** → [Share Owner 快速开始](/provider/quickstart)
-- **有闲置服务器，或想租一台来跑 Client** → [Client Market 概览](/client-market/overview)
+- **有在线 Client 想出租，或想租一个在线 Client** → [Client Market 概览](/client-market/overview)
 - **想看公开数据，或登录看自己的 Share** → [路由 Dashboard](/router/dashboard)
 - **想自己搭一套** → [自部署概览](/self-host/overview)
 

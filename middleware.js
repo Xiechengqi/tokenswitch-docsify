@@ -9,7 +9,7 @@ export const rewriteRules = [
   // Replace CDN URLs with local paths
   {
     match: /https?.*\/CHANGELOG.md/g,
-    replace: '/CHANGELOG.md',
+    replace: '/changelog.md',
   },
   {
     // CDN versioned default
