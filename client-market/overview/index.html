@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>Client Market 概览 — TokenSwitch 文档</title>
+    <link rel="icon" href="/_media/favicon.ico" />
+    <meta
+      name="keywords"
+      content="TokenSwitch,tokenswitch-client,tokenswitch-router,Claude Code,Codex,Gemini CLI,token,share,拼车"
+    />
+    <meta
+      name="description"
+      content="Share Market 交易的是 token 额度。Client Market 交易的是在线 Client 的服务能力和网络出口。"
+    />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <link rel="canonical" href="https://docs.tokenswitch.org/client-market/overview/" />
+    <meta property="og:site_name" content="TokenSwitch 文档" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Client Market 概览 — TokenSwitch 文档" />
+    <meta property="og:url" content="https://docs.tokenswitch.org/client-market/overview/" />
+    <meta
+      property="og:description"
+      content="Share Market 交易的是 token 额度。Client Market 交易的是在线 Client 的服务能力和网络出口。"
+    />
+
+    <!-- Self-hosted (see docs/vendor/VERSIONS.txt). jsdelivr is unreachable from
+         parts of the audience this site is written for; a blocked CDN renders
+         the whole page blank, for readers and for crawlers alike. -->
+    <link rel="stylesheet" href="/vendor/docsify/vue.css" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "@id": "https://docs.tokenswitch.org/#website",
+        "name": "TokenSwitch 文档",
+        "url": "https://docs.tokenswitch.org/",
+        "inLanguage": "zh-Hans",
+        "publisher": {
+          "@type": "Organization",
+          "name": "TokenSwitch",
+          "url": "https://tokenswitch.org/",
+          "sameAs": [
+            "https://github.com/Xiechengqi/tokenswitch-client",
+            "https://github.com/Xiechengqi/tokenswitch-router"
+          ]
+        }
+      }
+    </script>
+    <link rel="alternate" type="text/markdown" href="/client-market/overview.md" />
+</head>
+
+  <body>
+    <div id="app"><aside class="sidebar"><nav class="sidebar-nav"><ul>
+<li><p>总览</p>
+<ul>
+<li><a href="/">TokenSwitch 是什么</a></li>
+<li><a href="/intro/architecture">架构</a></li>
+<li><a href="/intro/concepts">关键概念</a></li>
+<li><a href="/intro/roles">角色与入门路径</a></li>
+</ul>
+</li>
+<li><p>租 Share（用 token）</p>
+<ul>
+<li><a href="/share-market/quickstart">快速开始</a></li>
+<li><a href="/share-market/rent">挑选与租用拼车位</a></li>
+<li><a href="/share-market/using-cli">在 CLI 中使用</a></li>
+<li><a href="/share-market/billing">钱包与计费</a></li>
+</ul>
+</li>
+<li><p>Share Owner（出 token）</p>
+<ul>
+<li><a href="/provider/quickstart">快速开始</a></li>
+<li><a href="/provider/install">安装 Client</a></li>
+<li><a href="/provider/add-provider">添加供应商与账号</a></li>
+<li><a href="/provider/share">创建 Share</a></li>
+<li><a href="/provider/listing">挂售拼车位</a></li>
+<li><a href="/provider/pricing">定价与服务期限</a></li>
+<li><a href="/provider/access">市场准入</a></li>
+<li><a href="/provider/billing">收入与余额</a></li>
+<li><a href="/provider/dashboard">看用量</a></li>
+</ul>
+</li>
+<li><p>Client Market（出租 / 租用在线 Client）</p>
+<ul>
+<li><a href="/client-market/overview">概览</a></li>
+<li><a href="/client-market/host-provider">出租 Client</a></li>
+<li><a href="/client-market/rent-host">租用 Client</a></li>
+</ul>
+</li>
+<li><p>路由公开面</p>
+<ul>
+<li><a href="/router/dashboard">Dashboard</a></li>
+<li><a href="/router/login">邮箱登录</a></li>
+<li><a href="/router/share-access">Share 访问与脱敏</a></li>
+</ul>
+</li>
+<li><p>自部署</p>
+<ul>
+<li><a href="/self-host/overview">概览</a></li>
+<li><a href="/self-host/router-deploy">部署 Router</a></li>
+<li><a href="/self-host/client-onboard">接入 Client</a></li>
+<li><a href="/self-host/dns-tls">域名与 TLS</a></li>
+</ul>
+</li>
+<li><p>参考</p>
+<ul>
+<li><a href="/reference/glossary">术语表</a></li>
+<li><a href="/reference/faq">常见问题</a></li>
+<li><a href="/reference/security">安全与边界</a></li>
+<li><a href="/reference/router-env">Router 环境变量</a></li>
+<li><a href="/reference/retired">已下线功能</a></li>
+<li><a href="/reference/changelog">更新历史</a></li>
+<li><a href="/reference/links">相关链接</a></li>
+</ul>
+</li>
+</ul>
+</nav></aside>
+<main class="content"><article class="markdown-section"><h1>Client Market 概览</h1>
+<p>Share Market 交易的是 <strong>token 额度</strong>。Client Market 交易的是<strong>在线 Client 的服务能力和网络出口</strong>。</p>
+<h2>它解决什么</h2>
+<p>想当 Share Owner，需要一台长期在线、已经接入 Router 的 <code>tokenswitch-client</code>。不是所有人都有合适的机器或网络出口。</p>
+<p>Client Market 让已有 Client 的拥有者把这台 Client 按月出租。租户得到的不是服务器 root，也不是 SSH 主机，而是一个隔离的 Client 工作区：</p>
+<ul>
+<li>可以登录 Client 控制台</li>
+<li>可以配置 Provider、账号和 Share</li>
+<li>可以使用这台 Client 的出口 IP、地区和已验证的运行环境</li>
+<li>可以在授权范围内重启、升级、回滚和设置自动升级</li>
+</ul>
+<p>卖家在租期内不能使用这台 Client 的业务能力。独占管理由 Client 签名声明，Router 按租约指令和回执核对。</p>
+<h2>不出售什么</h2>
+<p>Client Market <strong>不卖主机 root，不卖 SSH 登录，也不由 Router 到目标机器上安装系统依赖</strong>。</p>
+<p>Router 不持有用于登录卖家机器的 provision key。它只通过 installation 已建立的 HMAC 控制通道发送固定的租约指令。租户也不能打开 Web Terminal；租约开始后，所有身份的物理控制台和 Web Terminal 都关闭。</p>
+<h2>上架与交付</h2>
+<p>卖家从自己已经在线、owner 邮箱已验证、支持独占管理的 Client 中选择设备上架。Router 先做预检：</p>
+<ul>
+<li>installation 在线且版本满足要求</li>
+<li>Client 声明 <code>exclusiveManagement</code></li>
+<li>付费上架前确认供应商身份</li>
+<li>需要时通过一次性 challenge 探测国家或地区与出口特征</li>
+</ul>
+<p>买家报价并确认后，Router 通过签名控制通道让 Client 创建独立的租户工作区。工作区就绪后租约进入 <code>active</code>。</p>
+<p>支持 <code>physicalHostLease</code> 的 Client 会把自己的实体子域直接交给租户。旧版本 Client 和迁移前的存量租约使用 <code>rent-</code> 别名；这不是新成交失败后的自动回退。租户 Share 位于该租约自己的工作区内，与卖家数据隔离。</p>
+<h2>生命周期</h2>
+<p>上架项和租约是两个对象。</p>
+<ul>
+<li>上架项表示卖家是否仍在出售这台 Client，可能处于上架、下架、占用或不可交付等状态</li>
+<li>租约表示某个买家在一段时间内独占工作区，常见状态包括 <code>starting</code>、<code>active</code>、<code>ending</code>、<code>cleaning</code> 和已释放</li>
+</ul>
+<p>设备短暂离线不会自动改写已经成交的租约。Router 结合隧道健康、签名回执、升级状态和清理结果判断能否再次出租。</p>
+<h2>计费与期限</h2>
+<p>付费 Client 使用与 Share 相同的平台钱包：</p>
+<ul>
+<li>按月 USD 计价</li>
+<li>付费租约默认先试用，试用时长由上架配置决定，范围 0–720 小时</li>
+<li>试用只计服务健康时间，不扣款</li>
+<li>试用结束后扣第一个月，之后可按日历月自动续费</li>
+<li>Router 观测不到服务可用的时段退回买家钱包</li>
+<li>余额不足时暂停服务，恢复后重新起算计费月</li>
+</ul>
+<p>卖家自租按免费处理，不经过钱包，但仍独占一个工作区并受同一套清理规则约束。</p>
+<h2>退租与清理</h2>
+<p>退租先生成预览，再由买家确认。确认后公网访问立即失效，Client 清理租户工作区并交回签名回执。Router 核对回执后才释放设备。即使退款或结算已先行完成，只要清理回执未交回，上架项仍视为占用。</p>
+<p>租户可在退租前下载自己工作区的备份。备份只包含租户工作区，不包含 installation 私钥、卖家账号或卖家工作区。</p>
+<h2>我是哪一边</h2>
+<ul>
+<li>我有在线 Client，想出租它的能力和出口 → <a href="/client-market/host-provider">出租 Client</a></li>
+<li>我想租一个已接入 Router 的 Client → <a href="/client-market/rent-host">租用 Client</a></li>
+</ul>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="/intro/architecture">架构</a></li>
+<li><a href="/provider/quickstart">Share Owner 快速上手</a></li>
+<li><a href="/provider/billing">收入与余额</a></li>
+</ul>
+</article></main></div>
+    <script>
+      /* Every route is also a real directory index on GitHub Pages (see
+         `tools/build-docs-site.mjs`), so history mode answers 200 instead of the
+         404.html fallback — a crawler that gets a 404 status will not index the
+         page no matter what the body says. */
+      const SITE_ORIGIN = 'https://docs.tokenswitch.org';
+
+      /* This site used hash routing until it moved to history mode. Old links
+         live on in READMEs, chat logs, bookmarks and search results, and
+         docsify does not translate them, so `/#/intro/architecture` would
+         silently land on the cover page. Rewrite before docsify boots. */
+      if (window.location.hash.startsWith('#/')) {
+        const target = window.location.hash.slice(1);
+        window.history.replaceState(null, '', target === '/' ? '/' : target);
+      }
+
+      /* GitHub Pages 301s every extensionless deep link to its trailing-slash
+         directory index. docsify reads a trailing slash as "load README.md in
+         this directory", so deep links used to boot straight into its 404 page
+         even though the prerendered content was right there. Strip the slash
+         back off before docsify boots; canonical URLs keep the trailing slash,
+         so this only changes which markdown docsify fetches, not the address
+         a crawler indexes. */
+      if (
+        window.location.pathname !== '/' &&
+        window.location.pathname.endsWith('/') &&
+        !window.location.hash.startsWith('#/')
+      ) {
+        window.history.replaceState(
+          null,
+          '',
+          window.location.pathname.replace(/\/+$/, '') + window.location.search,
+        );
+      }
+
+      function canonicalUrl() {
+        const path = window.location.pathname.replace(/index\.html$/, '');
+        return SITE_ORIGIN + (path.endsWith('/') ? path : `${path}/`);
+      }
+
+      /** Keep <link rel=canonical>/og:url in step with the client-side route. */
+      const canonicalPlugin = (hook) => {
+        hook.doneEach(() => {
+          const href = canonicalUrl();
+          const link =
+            document.querySelector('link[rel="canonical"]') ||
+            document.head.appendChild(
+              Object.assign(document.createElement('link'), {
+                rel: 'canonical',
+              }),
+            );
+          link.href = href;
+
+          const ogUrl = document.querySelector('meta[property="og:url"]');
+          if (ogUrl) ogUrl.setAttribute('content', href);
+
+          const ogTitle = document.querySelector('meta[property="og:title"]');
+          if (ogTitle) ogTitle.setAttribute('content', document.title);
+
+          /* Retired stubs are reachable so old links survive, but they are
+             dead ends — keep them out of the index. */
+          const section = document.querySelector('.markdown-section');
+          const retired = !!section && section.textContent.includes('本页已下线');
+          let robots = document.querySelector('meta[name="robots"]');
+          if (retired && !robots) {
+            robots = document.head.appendChild(
+              Object.assign(document.createElement('meta'), { name: 'robots' }),
+            );
+          }
+          if (robots) {
+            robots.setAttribute(
+              'content',
+              retired ? 'noindex,follow' : 'index,follow',
+            );
+          }
+
+          const first = document.querySelector('#main > p, .markdown-section > p');
+          const summary = first && first.textContent.trim().slice(0, 160);
+          if (summary) {
+            for (const sel of [
+              'meta[name="description"]',
+              'meta[property="og:description"]',
+            ]) {
+              const el = document.querySelector(sel);
+              if (el) el.setAttribute('content', summary);
+            }
+          }
+        });
+      };
+
+      window.$docsify = {
+        name: 'TokenSwitch',
+        nameLink: '/',
+        repo: 'Xiechengqi/tokenswitch-docsify',
+        routerMode: 'history',
+        basePath: '/',
+        auto2top: true,
+        coverpage: true,
+        loadSidebar: true,
+        loadNavbar: true,
+        maxLevel: 4,
+        subMaxLevel: 2,
+        search: {
+          noData: '没有结果',
+          placeholder: '搜索',
+          paths: 'auto',
+          depth: 6,
+        },
+        plugins: [canonicalPlugin],
+      };
+    </script>
+    <script src="/vendor/docsify/docsify.min.js"></script>
+    <script src="/vendor/docsify/search.min.js"></script>
+    <script src="/vendor/prism/prism-bash.min.js"></script>
+    <script src="/vendor/prism/prism-toml.min.js"></script>
+    <script src="/vendor/prism/prism-rust.min.js"></script>
+    <script src="/vendor/prism/prism-json.min.js"></script>
+    <script src="/vendor/prism/prism-ini.min.js"></script>
+  </body>
+</html>

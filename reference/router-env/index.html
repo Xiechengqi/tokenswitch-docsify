@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>Router 环境变量 — TokenSwitch 文档</title>
+    <link rel="icon" href="/_media/favicon.ico" />
+    <meta
+      name="keywords"
+      content="TokenSwitch,tokenswitch-client,tokenswitch-router,Claude Code,Codex,Gemini CLI,token,share,拼车"
+    />
+    <meta
+      name="description"
+      content="配置文件位置：$HOME/.tokenswitch-router/.env。"
+    />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <link rel="canonical" href="https://docs.tokenswitch.org/reference/router-env/" />
+    <meta property="og:site_name" content="TokenSwitch 文档" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Router 环境变量 — TokenSwitch 文档" />
+    <meta property="og:url" content="https://docs.tokenswitch.org/reference/router-env/" />
+    <meta
+      property="og:description"
+      content="配置文件位置：$HOME/.tokenswitch-router/.env。"
+    />
+
+    <!-- Self-hosted (see docs/vendor/VERSIONS.txt). jsdelivr is unreachable from
+         parts of the audience this site is written for; a blocked CDN renders
+         the whole page blank, for readers and for crawlers alike. -->
+    <link rel="stylesheet" href="/vendor/docsify/vue.css" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "@id": "https://docs.tokenswitch.org/#website",
+        "name": "TokenSwitch 文档",
+        "url": "https://docs.tokenswitch.org/",
+        "inLanguage": "zh-Hans",
+        "publisher": {
+          "@type": "Organization",
+          "name": "TokenSwitch",
+          "url": "https://tokenswitch.org/",
+          "sameAs": [
+            "https://github.com/Xiechengqi/tokenswitch-client",
+            "https://github.com/Xiechengqi/tokenswitch-router"
+          ]
+        }
+      }
+    </script>
+    <link rel="alternate" type="text/markdown" href="/reference/router-env.md" />
+</head>
+
+  <body>
+    <div id="app"><aside class="sidebar"><nav class="sidebar-nav"><ul>
+<li><p>总览</p>
+<ul>
+<li><a href="/">TokenSwitch 是什么</a></li>
+<li><a href="/intro/architecture">架构</a></li>
+<li><a href="/intro/concepts">关键概念</a></li>
+<li><a href="/intro/roles">角色与入门路径</a></li>
+</ul>
+</li>
+<li><p>租 Share（用 token）</p>
+<ul>
+<li><a href="/share-market/quickstart">快速开始</a></li>
+<li><a href="/share-market/rent">挑选与租用拼车位</a></li>
+<li><a href="/share-market/using-cli">在 CLI 中使用</a></li>
+<li><a href="/share-market/billing">钱包与计费</a></li>
+</ul>
+</li>
+<li><p>Share Owner（出 token）</p>
+<ul>
+<li><a href="/provider/quickstart">快速开始</a></li>
+<li><a href="/provider/install">安装 Client</a></li>
+<li><a href="/provider/add-provider">添加供应商与账号</a></li>
+<li><a href="/provider/share">创建 Share</a></li>
+<li><a href="/provider/listing">挂售拼车位</a></li>
+<li><a href="/provider/pricing">定价与服务期限</a></li>
+<li><a href="/provider/access">市场准入</a></li>
+<li><a href="/provider/billing">收入与余额</a></li>
+<li><a href="/provider/dashboard">看用量</a></li>
+</ul>
+</li>
+<li><p>Client Market（出租 / 租用在线 Client）</p>
+<ul>
+<li><a href="/client-market/overview">概览</a></li>
+<li><a href="/client-market/host-provider">出租 Client</a></li>
+<li><a href="/client-market/rent-host">租用 Client</a></li>
+</ul>
+</li>
+<li><p>路由公开面</p>
+<ul>
+<li><a href="/router/dashboard">Dashboard</a></li>
+<li><a href="/router/login">邮箱登录</a></li>
+<li><a href="/router/share-access">Share 访问与脱敏</a></li>
+</ul>
+</li>
+<li><p>自部署</p>
+<ul>
+<li><a href="/self-host/overview">概览</a></li>
+<li><a href="/self-host/router-deploy">部署 Router</a></li>
+<li><a href="/self-host/client-onboard">接入 Client</a></li>
+<li><a href="/self-host/dns-tls">域名与 TLS</a></li>
+</ul>
+</li>
+<li><p>参考</p>
+<ul>
+<li><a href="/reference/glossary">术语表</a></li>
+<li><a href="/reference/faq">常见问题</a></li>
+<li><a href="/reference/security">安全与边界</a></li>
+<li><a href="/reference/router-env">Router 环境变量</a></li>
+<li><a href="/reference/retired">已下线功能</a></li>
+<li><a href="/reference/changelog">更新历史</a></li>
+<li><a href="/reference/links">相关链接</a></li>
+</ul>
+</li>
+</ul>
+</nav></aside>
+<main class="content"><article class="markdown-section"><h1>Router 环境变量</h1>
+<blockquote>
+<p>这一页是<strong>常用项速查</strong>。完整清单以 <code>tokenswitch-router</code> 仓库 <code>README.md</code> 的环境变量表为准 —— 那里是唯一真值来源，本页只做导读和取值建议。</p>
+</blockquote>
+<p>配置文件位置：<code>$HOME/.tokenswitch-router/.env</code>。</p>
+<p><strong>重要</strong>：Router 首次启动时若该文件不存在会自动生成一份带默认值的 <code>.env</code>；并且该文件中的值<strong>会覆盖进程已有的环境变量</strong>。想用外部环境变量注入配置，必须先确认 <code>.env</code> 里没有同名项。</p>
+<p>前缀统一为 <code>TOKENSWITCH_ROUTER_</code>。下表省略前缀。</p>
+<h2>必改项</h2>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>默认</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>TUNNEL_DOMAIN</code></td>
+<td><code>0.0.0.0:8787</code></td>
+<td>公共 tunnel 域名。必须改成你的真实域名，且该域名要有 <code>*.域名</code> 泛解析。<code>api.域名</code> 是统一入口，<code>api</code> 为保留标签</td>
+</tr>
+<tr>
+<td><code>SSH_PUBLIC_ADDR</code></td>
+<td><code>{TUNNEL_DOMAIN}:{SSH_PORT}</code></td>
+<td>下发给 Client 的 SSH 地址。<strong>用 Cloudflare 代理时必须填源站 IP 或 DNS-only 子域 + 端口</strong>，否则 Client 连不上</td>
+</tr>
+<tr>
+<td><code>OWNER_EMAIL</code></td>
+<td><code>router@{TUNNEL_DOMAIN}</code>（去端口、小写）</td>
+<td><strong>Router Owner</strong> 邮箱：始终是管理员；也是唯一能管理平台钱包的账号（财务模式、充值渠道、充值维护费、平台服务费）</td>
+</tr>
+<tr>
+<td><code>USE_LOCALHOST</code></td>
+<td><code>false</code></td>
+<td><code>false</code> 时 tunnel URL 用 <code>https://</code></td>
+</tr>
+<tr>
+<td><code>RESEND_API_KEY</code></td>
+<td>空</td>
+<td>邮箱验证码、Client 生命周期邮件、聊天室邮件都靠它。<strong>不配置就没人能登录</strong></td>
+</tr>
+<tr>
+<td><code>RESEND_FROM</code></td>
+<td>空</td>
+<td>发件人。可填裸邮箱或 <code>TokenSwitch &lt;noreply@example.com&gt;</code></td>
+</tr>
+</tbody></table>
+<h2>监听</h2>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>默认</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>API_ADDR</code></td>
+<td><code>0.0.0.0:80</code></td>
+<td>HTTP 监听</td>
+</tr>
+<tr>
+<td><code>SSH_ADDR</code></td>
+<td><code>0.0.0.0:2222</code></td>
+<td>SSH 反向隧道监听</td>
+</tr>
+<tr>
+<td><code>HOST_KEY_PATH</code></td>
+<td><code>$DATA_DIR/ssh_host_ed25519_key</code></td>
+<td>SSH 主机密钥。首次生成后保持不变，换掉会让 Client 的指纹校验失败</td>
+</tr>
+<tr>
+<td><code>HTTP_MAX_CONNECTIONS</code></td>
+<td><code>8192</code></td>
+<td>HTTP 入站 TCP 连接总上限，1–65536；实际最多为进程 FD 软上限的一半</td>
+</tr>
+</tbody></table>
+<h2>数据库</h2>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>默认</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>DB_MODE</code></td>
+<td><code>local</code></td>
+<td><code>local</code>（本地 libSQL 文件）或 <code>turso</code>（Embedded Replica）</td>
+</tr>
+<tr>
+<td><code>DB_PATH</code></td>
+<td><code>$HOME/.tokenswitch-router/tokenswitch-router.db</code></td>
+<td>local 模式的库文件，或 turso 模式的副本文件。<strong>当前实例独占，不能多进程共享</strong></td>
+</tr>
+<tr>
+<td><code>TURSO_URL</code></td>
+<td>空</td>
+<td>turso 模式必填。不得携带凭据、query 或 fragment</td>
+</tr>
+<tr>
+<td><code>TURSO_AUTH_TOKEN</code></td>
+<td>空</td>
+<td>turso 模式必填。Settings API 只返回「是否已配置」，不回传明文</td>
+</tr>
+<tr>
+<td><code>DB_SYNC_INTERVAL_SECS</code></td>
+<td><code>60</code></td>
+<td>Embedded Replica 拉取周期，范围 1–3600</td>
+</tr>
+<tr>
+<td><code>METRICS_DB_PATH</code></td>
+<td><code>$HOME/.tokenswitch-router/tokenswitch-router-metrics.db</code></td>
+<td>独立本地 metrics 库，<strong>不会同步到 Turso</strong></td>
+</tr>
+<tr>
+<td><code>DATA_DIR</code></td>
+<td><code>$HOME/.tokenswitch-router</code></td>
+<td>Router 自有本地文件（图片结果、密钥文件等）</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>turso 模式没有离线写能力。数据库不可达时写操作返回 <code>503 DATABASE_UNAVAILABLE</code>，<code>/v1/healthz</code> 也返回 503。</p>
+</blockquote>
+<h2>请求体上限</h2>
+<p>三档，都会随每个转发请求声明给 Client（<code>x-tokenswitch-ingress-body-limit</code>），Client 取 <code>min(本地上限, 声明值)</code>。新版 Client 本地默认已是范围上限，通常只调这里即可。</p>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>默认</th>
+<th>范围</th>
+<th>覆盖端点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>PROXY_REQUEST_BODY_LIMIT_MB</code></td>
+<td><code>10</code></td>
+<td>1–64</td>
+<td><code>/v1/messages</code>、<code>/v1/responses</code> 等普通 API</td>
+</tr>
+<tr>
+<td><code>PROXY_MEDIA_REQUEST_BODY_LIMIT_MB</code></td>
+<td><code>32</code></td>
+<td>1–256</td>
+<td><code>/v1/videos/generations</code></td>
+</tr>
+<tr>
+<td><code>PROXY_IMAGE_REQUEST_BODY_LIMIT_MB</code></td>
+<td><code>48</code></td>
+<td>1–256</td>
+<td><code>/v1/images/generations</code>、<code>/v1/images/edits</code></td>
+</tr>
+</tbody></table>
+<p>后两项不得小于普通 API 上限。</p>
+<p><strong>这是内存缓冲上限，不是限速。<strong>请求体整体驻留内存。超限在占用 Share 并发</strong>之前</strong>返回 <code>413</code>，不消耗任何配额。</p>
+<p><code>PROXY_REQUEST_MEMORY_BUDGET_MB</code>（默认 <code>256</code>，16–65536）是所有代理入口共享的内存准入预算，覆盖请求体缓冲、解压和 JSON 工作区。预算不足立即返回 <code>503</code>，不排队、不切账号。它不是进程 RSS 上限。</p>
+<p>multipart 形式的 <code>/v1/images/edits</code> 另受 Client 内容层限制（单张 20 MiB、合计 32 MiB、最多 16 张，超限返回 <strong>400</strong> 而非 413），把 image 档调到 32 MB 以上不会放宽这条路径。</p>
+<h2>请求生命周期超时</h2>
+<p>以下阶段边界<strong>互相独立</strong>，只有最后一项是全局时限。</p>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>默认</th>
+<th>范围</th>
+<th>阶段</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>PROXY_REQUEST_BODY_FIRST_BYTE_TIMEOUT_SECS</code></td>
+<td><code>30</code></td>
+<td>5–300</td>
+<td>等待首个非空请求体数据</td>
+</tr>
+<tr>
+<td><code>PROXY_REQUEST_BODY_IDLE_TIMEOUT_SECS</code></td>
+<td><code>30</code></td>
+<td>5–300</td>
+<td>上传数据之间的空闲；空帧不续期</td>
+</tr>
+<tr>
+<td><code>PROXY_REQUEST_BODY_MAX_DURATION_SECS</code></td>
+<td><code>300</code></td>
+<td>5–3600</td>
+<td>上传总时长硬上限，持续有进度也不能延长</td>
+</tr>
+<tr>
+<td><code>PROXY_RESPONSE_HEADER_TIMEOUT_SECS</code></td>
+<td><code>120</code></td>
+<td>5–600</td>
+<td>上游响应头等待</td>
+</tr>
+<tr>
+<td><code>PROXY_STREAM_FIRST_EVENT_TIMEOUT_SECS</code></td>
+<td><code>120</code></td>
+<td>5–600</td>
+<td>流的首个协议业务事件</td>
+</tr>
+<tr>
+<td><code>PROXY_STREAM_IDLE_TIMEOUT_SECS</code></td>
+<td><code>900</code></td>
+<td>30–3600</td>
+<td>后续业务事件空闲</td>
+</tr>
+<tr>
+<td><code>PROXY_DOWNSTREAM_STALL_TIMEOUT_SECS</code></td>
+<td><code>120</code></td>
+<td>5–600</td>
+<td>下游停止消费缓冲区</td>
+</tr>
+<tr>
+<td><code>PROXY_MAX_REQUEST_LIFETIME_SECS</code></td>
+<td><code>7200</code></td>
+<td>60–86400</td>
+<td>绝对生存时长，<strong>必须大于以上全部</strong></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>SSE 注释与 keepalive <strong>不会</strong>续期首事件/空闲超时 —— 只有真实协议业务事件会。</p>
+</blockquote>
+<p><code>PROXY_REQUEST_BODY_TIMEOUT_SECS</code> 已弃用，是 <code>MAX_DURATION</code> 的旧别名（5–300），默认不设置。旧 <code>.env</code> 里显式写的 <code>30</code> 仍把上传总时长限制在 30 秒，升级时请改用新变量。</p>
+<h2>SSH 隧道</h2>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>默认</th>
+<th>范围</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>SSH_INACTIVITY_TIMEOUT_SECS</code></td>
+<td><code>300</code></td>
+<td>30–3600</td>
+<td>入站无流量超时，必须覆盖完整 keepalive 失败窗口</td>
+</tr>
+<tr>
+<td><code>SSH_KEEPALIVE_INTERVAL_SECS</code></td>
+<td><code>30</code></td>
+<td>5–300</td>
+<td>keepalive 周期</td>
+</tr>
+<tr>
+<td><code>SSH_KEEPALIVE_MAX</code></td>
+<td><code>3</code></td>
+<td>1–10</td>
+<td>未响应 keepalive 上限</td>
+</tr>
+<tr>
+<td><code>SSH_CHANNEL_OPEN_TIMEOUT_SECS</code></td>
+<td><code>15</code></td>
+<td>1–120</td>
+<td>等待 Client 确认转发通道</td>
+</tr>
+<tr>
+<td><code>SSH_BRIDGE_WRITE_STALL_TIMEOUT_SECS</code></td>
+<td><code>300</code></td>
+<td>30–3600</td>
+<td>有待写数据但无进展；双向纯空闲不触发</td>
+</tr>
+<tr>
+<td><code>SSH_BRIDGE_HALF_CLOSE_IDLE_TIMEOUT_SECS</code></td>
+<td><code>300</code></td>
+<td>30–3600</td>
+<td>单向 EOF 后剩余方向无进展</td>
+</tr>
+<tr>
+<td><code>SSH_MAX_FORWARD_CONNECTIONS</code></td>
+<td><code>2048</code></td>
+<td>1–65536</td>
+<td>全局转发连接上限</td>
+</tr>
+<tr>
+<td><code>SSH_MAX_FORWARD_CONNECTIONS_PER_TUNNEL</code></td>
+<td><code>256</code></td>
+<td>1–4096</td>
+<td>单隧道上限，不得超过全局</td>
+</tr>
+<tr>
+<td><code>LEASE_TTL_SECS</code></td>
+<td><code>60</code></td>
+<td>—</td>
+<td>Tunnel lease 有效期。已连接 Client 用签名续期 API 在<strong>原连接</strong>上续期，不按该周期重建 SSH</td>
+</tr>
+</tbody></table>
+<h2>登录与限流</h2>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>默认</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>AUTH_CODE_TTL_SECS</code></td>
+<td><code>300</code></td>
+<td>验证码有效期</td>
+</tr>
+<tr>
+<td><code>AUTH_CODE_COOLDOWN_SECS</code></td>
+<td><code>60</code></td>
+<td>同邮箱/设备发码冷却。<strong>必须小于 TTL</strong>，Settings 会校验</td>
+</tr>
+<tr>
+<td><code>AUTH_SESSION_TTL_SECS</code></td>
+<td><code>1800</code></td>
+<td>Access token 有效期</td>
+</tr>
+<tr>
+<td><code>AUTH_REFRESH_TTL_SECS</code></td>
+<td><code>2592000</code></td>
+<td>Refresh token 有效期（30 天）</td>
+</tr>
+<tr>
+<td><code>AUTH_MAX_VERIFY_ATTEMPTS</code></td>
+<td><code>5</code></td>
+<td>单挑战最大输错次数</td>
+</tr>
+<tr>
+<td><code>AUTH_EMAIL_HOURLY_LIMIT</code></td>
+<td><code>30</code></td>
+<td>单邮箱每小时发送上限</td>
+</tr>
+<tr>
+<td><code>AUTH_IP_HOURLY_LIMIT</code></td>
+<td><code>20</code></td>
+<td>单 IP 每小时发送上限</td>
+</tr>
+<tr>
+<td><code>AUTH_SOURCE_HOURLY_LIMIT</code></td>
+<td><code>10</code></td>
+<td>单认证来源每小时发送上限</td>
+</tr>
+<tr>
+<td><code>FREE_SHARE_IP_PARALLEL_LIMIT</code></td>
+<td><code>1</code></td>
+<td>所有公开免费 Share 共用的单真实用户 IP 并发上限；<code>0</code> 关闭</td>
+</tr>
+<tr>
+<td><code>ADMIN_EMAILS</code></td>
+<td>空</td>
+<td>额外管理员邮箱，逗号分隔。Owner 邮箱始终是管理员</td>
+</tr>
+<tr>
+<td><code>IP_BLACKLIST</code></td>
+<td>空</td>
+<td>拒绝访问的来源 IP</td>
+</tr>
+</tbody></table>
+<p>另有通用滥用保护：10 分钟内 10 次失败 → 封禁 1 小时。</p>
+<h2>注册准入</h2>
+<p>Client 注册有三层速率桶（来源 / 全局 / 公钥）和三层新身份持久化额度（10 分钟 / 每小时 / 每日，各分来源与全局）。默认值见 Router README；除非遭遇实际滥用，一般不需要调。</p>
+<p><code>REGISTRATION_UNOWNED_INSTALLATION_WATERMARK</code>（默认 <code>50000</code>）是一道总闸：未绑定 Owner 的 installation 记录达到水位后暂停新身份准入。</p>
+<h2>Client 在线判定</h2>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>默认</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>CLIENT_OFFLINE_ALERT_SECS</code></td>
+<td><code>180</code></td>
+<td>连续缺少可信签名心跳多久后确认离线。<strong>安全下限 180 秒</strong>，调不低</td>
+</tr>
+<tr>
+<td><code>CLIENT_RECOVERY_STABLE_SECS</code></td>
+<td><code>120</code></td>
+<td>心跳稳定多久才结束离线 episode。<strong>不会启动或重启进程</strong></td>
+</tr>
+<tr>
+<td><code>CLIENT_STALE_SECS</code></td>
+<td><code>3600</code></td>
+<td>超时未心跳则标记离线并清理其 share、lease 与内存路由</td>
+</tr>
+<tr>
+<td><code>CLIENT_INSTALLATION_RETENTION_SECS</code></td>
+<td><code>21600</code></td>
+<td>离线 Client 的 installation 记录保留时长，<strong>必须 ≥ <code>CLIENT_STALE_SECS</code></strong></td>
+</tr>
+<tr>
+<td><code>PAUSED_SHARE_STALE_SECS</code></td>
+<td><code>3600</code></td>
+<td>已暂停的 Share 超过该时长无更新即删除，60 秒至 30 天</td>
+</tr>
+<tr>
+<td><code>CLIENT_SERVER_RELEASE</code></td>
+<td><code>latest</code></td>
+<td>安装脚本与升级默认使用的 Client 版本</td>
+</tr>
+</tbody></table>
+<h2>通知</h2>
+<p>邮件（Resend）：<code>CLIENT_EMAIL_NOTIFICATIONS_ENABLED</code>、<code>CLIENT_ALERT_COOLDOWN_SECS</code>、<code>CLIENT_ALERT_BATCH_WINDOW_SECS</code>、风暴检测三项、以及 offline / registration 两条 lane 各自的收件人与全局每小时硬上限。</p>
+<p>发件显示名 <code>RESEND_FROM_NAME</code>（默认 <code>TokenSwitch</code>），回复地址 <code>RESEND_REPLY_TO</code>，投递回执校验 <code>RESEND_WEBHOOK_SECRET</code>。</p>
+<p>服务暂停通知 <code>SERVICE_NOTICE_*</code>：同一事件冷却 1800 秒，每 Share 每日 3 次暂停通知，每用户每小时 10 条，每日邮件 50 封，超过 3600 秒的事件不再发。</p>
+<p>用户通知 Telegram Bot（<code>TELEGRAM_BOT_*</code>）、用户 Bark 推送（<code>BARK_*</code>）与运维告警（<code>ALERT_TELEGRAM_*</code>、<code>ALERT_BARK_*</code>）<strong>是独立配置</strong>，不要混用同一个 Bot 或设备。运维告警可用 <code>ALERT_TELEGRAM_TOPIC_ID</code> 发到群组话题。</p>
+<h2>运维告警与 metrics</h2>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>默认</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ALERTING_ENABLED</code></td>
+<td><code>true</code></td>
+<td>是否为新事故创建 IM 投递。事故本身始终持久化，可热更新</td>
+</tr>
+<tr>
+<td><code>ALERT_REPEAT_INTERVAL_SECS</code></td>
+<td><code>21600</code></td>
+<td>未确认 critical 事故的首次提醒间隔，之后指数退避到 24 小时；warning 不周期提醒</td>
+</tr>
+<tr>
+<td><code>ALERT_HISTORY_RETENTION_DAYS</code></td>
+<td><code>90</code></td>
+<td>已恢复事故与投递历史保留天数</td>
+</tr>
+<tr>
+<td><code>METRICS_ENABLED</code></td>
+<td><code>true</code></td>
+<td>采集 Host / Router / Client / LLM metrics；<strong>改后需重启</strong></td>
+</tr>
+<tr>
+<td><code>METRICS_RETENTION_DAYS</code></td>
+<td><code>7</code></td>
+<td>采样历史保留天数</td>
+</tr>
+<tr>
+<td><code>METRICS_SAMPLE_INTERVAL_SECS</code></td>
+<td><code>5</code></td>
+<td>采样间隔；<strong>改后需重启</strong></td>
+</tr>
+</tbody></table>
+<h2>时钟</h2>
+<p>签名 ingress 用非对称新鲜度窗口（最多 30 秒前、5 秒未来），所以 Router 主机时钟漂移会直接变成 401。</p>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>默认</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>CLOCK_MONITOR_ENABLED</code></td>
+<td><code>true</code></td>
+<td>用 HTTPS Date 仲裁持续观测。<strong>只观测和告警，不会修改系统时间</strong></td>
+</tr>
+<tr>
+<td><code>CLOCK_PROBE_INTERVAL_SECS</code></td>
+<td><code>60</code></td>
+<td>探测间隔，15–3600</td>
+</tr>
+<tr>
+<td><code>CLOCK_PROBE_TIMEOUT_SECS</code></td>
+<td><code>4</code></td>
+<td>单源超时，1–15</td>
+</tr>
+<tr>
+<td><code>CLOCK_SOURCES</code></td>
+<td>Cloudflare / Apple / AWS 三路</td>
+<td>3–5 个不同 HTTPS host，至少两路相符才形成可信偏差样本</td>
+</tr>
+</tbody></table>
+<p>时间同步本身仍由你的系统 NTP 负责。</p>
+<h2>日志与保留</h2>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>默认</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>REQUEST_LOG_RETENTION_DAYS</code></td>
+<td><code>30</code></td>
+<td>Share 请求记录与图片历史保留天数，1–365。<strong>不影响累计 Token 用量</strong></td>
+</tr>
+<tr>
+<td><code>SERVER_LOG_INGEST_ENABLED</code></td>
+<td><code>true</code></td>
+<td>是否接收 Client 结构化审计日志；改后需重启</td>
+</tr>
+<tr>
+<td><code>SERVER_LOG_DATA_DIR</code></td>
+<td><code>$DATA_DIR/server-logs</code></td>
+<td>JSONL / gzip 段 / cursor / manifest 目录；改后需重启</td>
+</tr>
+<tr>
+<td><code>SERVER_LOG_RETENTION_DAYS</code></td>
+<td><code>7</code></td>
+<td>1–90；改后需重启</td>
+</tr>
+<tr>
+<td><code>SERVER_LOG_MAX_TOTAL_MIB</code></td>
+<td><code>1024</code></td>
+<td>总容量上限，至少保留逻辑最新的已接收事件文件；改后需重启</td>
+</tr>
+<tr>
+<td><code>SERVER_LOG_PUBLIC_ENABLED</code></td>
+<td><code>true</code></td>
+<td>是否允许匿名查看<strong>最近 5 分钟</strong>的脱敏公开投影；可热更新</td>
+</tr>
+<tr>
+<td><code>CLEANUP_INTERVAL_SECS</code></td>
+<td><code>300</code></td>
+<td>清理任务间隔</td>
+</tr>
+<tr>
+<td><code>LEASE_RETENTION_SECS</code></td>
+<td><code>86400</code></td>
+<td>过期 lease 保留时长</td>
+</tr>
+</tbody></table>
+<p>Client 审计日志落在 Router 自有的 JSONL/gzip 文件里，<strong>不进业务数据库</strong>。</p>
+<h2>市场与平台钱包</h2>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>默认</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>MARKET_PAYMENT_MASTER_KEYS</code></td>
+<td>空</td>
+<td>支付渠道凭据（DujiaoPay 密钥、Binance Pay 账号 Key / Secret / 代理）加密主密钥的<strong>版本环</strong>，格式 <code>&quot;2:&lt;key&gt;,1:&lt;key&gt;&quot;</code>，每个 key 为 32 字节（64 位 hex 或 base64）。新凭据用最高版本加密，旧版本只用来解密。轮换：加一个新版本 → 在 Settings 的支付渠道面板重新加密全部凭据 → 再去掉旧版本</td>
+</tr>
+<tr>
+<td><code>MARKET_PAYMENT_MASTER_KEY</code></td>
+<td>空</td>
+<td>单个主密钥，作为版本 1。两个变量都没配时，用数据目录下的 <code>market-payment-master-key</code> 文件</td>
+</tr>
+<tr>
+<td><code>MARKET_SUSPENDED_TERMINATE_DAYS</code></td>
+<td><code>7</code></td>
+<td>平台钱包服务因余额不足暂停后，第几天进入清理终止，范围 1–90；第 5 天会先提醒</td>
+</tr>
+<tr>
+<td><code>MARKET_USD_CNY_RATE</code></td>
+<td><code>7</code></td>
+<td>**只是回退值。**Router 每 15 分钟从 <code>https://api.exchangerate.fun/latest</code> 获取 USD/CNY，校验后持久化；只有还没成功获取过时才用这个值。不再能在 Settings 修改，也不再用于开具人民币账单。<strong>CNY 只是近似显示，不参与记账</strong></td>
+</tr>
+<tr>
+<td><code>MARKET_PROVIDER_RECOMMENDATION_MODE</code></td>
+<td><code>shadow</code></td>
+<td>供应商推荐：<code>off</code> / <code>shadow</code>（只计算不生效）/ <code>on</code></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>⚠️ <strong>备份支付主密钥</strong>：<code>market-payment-master-key</code> 只在库里还没有任何支付凭据时自动生成（权限 <code>0600</code>）。库里已有支付凭据而主密钥缺失时，<strong>Router 拒绝启动</strong>，不会悄悄生成新密钥；启动时解不开的渠道会被自动关闭并告警。主密钥要和数据库<strong>分开</strong>备份。</p>
+</blockquote>
+<p>平台钱包的其余设置（财务模式、DujiaoPay 与 Binance Pay 充值渠道、维护费、转账限额、平台服务费）不走环境变量，由 Router Owner 在 Settings 的「平台钱包」面板里配置。Binance Pay 账号各自配置 socks5 代理，没有 <code>BINANCE_*</code> 环境变量。</p>
+<p><code>REQUEST_MODERATION_MASTER_KEYS</code> / <code>REQUEST_MODERATION_MASTER_KEY</code> 是请求审核凭据的加密主密钥，格式同支付主密钥。</p>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="/self-host/router-deploy">部署 Router</a></li>
+<li><a href="/self-host/dns-tls">域名与 TLS</a></li>
+<li><a href="/router/share-access">Share 访问与脱敏</a></li>
+<li><a href="/reference/security">安全与边界</a></li>
+</ul>
+</article></main></div>
+    <script>
+      /* Every route is also a real directory index on GitHub Pages (see
+         `tools/build-docs-site.mjs`), so history mode answers 200 instead of the
+         404.html fallback — a crawler that gets a 404 status will not index the
+         page no matter what the body says. */
+      const SITE_ORIGIN = 'https://docs.tokenswitch.org';
+
+      /* This site used hash routing until it moved to history mode. Old links
+         live on in READMEs, chat logs, bookmarks and search results, and
+         docsify does not translate them, so `/#/intro/architecture` would
+         silently land on the cover page. Rewrite before docsify boots. */
+      if (window.location.hash.startsWith('#/')) {
+        const target = window.location.hash.slice(1);
+        window.history.replaceState(null, '', target === '/' ? '/' : target);
+      }
+
+      /* GitHub Pages 301s every extensionless deep link to its trailing-slash
+         directory index. docsify reads a trailing slash as "load README.md in
+         this directory", so deep links used to boot straight into its 404 page
+         even though the prerendered content was right there. Strip the slash
+         back off before docsify boots; canonical URLs keep the trailing slash,
+         so this only changes which markdown docsify fetches, not the address
+         a crawler indexes. */
+      if (
+        window.location.pathname !== '/' &&
+        window.location.pathname.endsWith('/') &&
+        !window.location.hash.startsWith('#/')
+      ) {
+        window.history.replaceState(
+          null,
+          '',
+          window.location.pathname.replace(/\/+$/, '') + window.location.search,
+        );
+      }
+
+      function canonicalUrl() {
+        const path = window.location.pathname.replace(/index\.html$/, '');
+        return SITE_ORIGIN + (path.endsWith('/') ? path : `${path}/`);
+      }
+
+      /** Keep <link rel=canonical>/og:url in step with the client-side route. */
+      const canonicalPlugin = (hook) => {
+        hook.doneEach(() => {
+          const href = canonicalUrl();
+          const link =
+            document.querySelector('link[rel="canonical"]') ||
+            document.head.appendChild(
+              Object.assign(document.createElement('link'), {
+                rel: 'canonical',
+              }),
+            );
+          link.href = href;
+
+          const ogUrl = document.querySelector('meta[property="og:url"]');
+          if (ogUrl) ogUrl.setAttribute('content', href);
+
+          const ogTitle = document.querySelector('meta[property="og:title"]');
+          if (ogTitle) ogTitle.setAttribute('content', document.title);
+
+          /* Retired stubs are reachable so old links survive, but they are
+             dead ends — keep them out of the index. */
+          const section = document.querySelector('.markdown-section');
+          const retired = !!section && section.textContent.includes('本页已下线');
+          let robots = document.querySelector('meta[name="robots"]');
+          if (retired && !robots) {
+            robots = document.head.appendChild(
+              Object.assign(document.createElement('meta'), { name: 'robots' }),
+            );
+          }
+          if (robots) {
+            robots.setAttribute(
+              'content',
+              retired ? 'noindex,follow' : 'index,follow',
+            );
+          }
+
+          const first = document.querySelector('#main > p, .markdown-section > p');
+          const summary = first && first.textContent.trim().slice(0, 160);
+          if (summary) {
+            for (const sel of [
+              'meta[name="description"]',
+              'meta[property="og:description"]',
+            ]) {
+              const el = document.querySelector(sel);
+              if (el) el.setAttribute('content', summary);
+            }
+          }
+        });
+      };
+
+      window.$docsify = {
+        name: 'TokenSwitch',
+        nameLink: '/',
+        repo: 'Xiechengqi/tokenswitch-docsify',
+        routerMode: 'history',
+        basePath: '/',
+        auto2top: true,
+        coverpage: true,
+        loadSidebar: true,
+        loadNavbar: true,
+        maxLevel: 4,
+        subMaxLevel: 2,
+        search: {
+          noData: '没有结果',
+          placeholder: '搜索',
+          paths: 'auto',
+          depth: 6,
+        },
+        plugins: [canonicalPlugin],
+      };
+    </script>
+    <script src="/vendor/docsify/docsify.min.js"></script>
+    <script src="/vendor/docsify/search.min.js"></script>
+    <script src="/vendor/prism/prism-bash.min.js"></script>
+    <script src="/vendor/prism/prism-toml.min.js"></script>
+    <script src="/vendor/prism/prism-rust.min.js"></script>
+    <script src="/vendor/prism/prism-json.min.js"></script>
+    <script src="/vendor/prism/prism-ini.min.js"></script>
+  </body>
+</html>

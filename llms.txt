@@ -1,0 +1,45 @@
+# TokenSwitch 文档
+
+> TokenSwitch 是开源的 Claude Code / Codex / Gemini token 共享网络。tokenswitch-client 跑在 Provider 自己的 Linux 机器上并持有凭证；tokenswitch-router 在各区域终止子域名、验签、计量并承载 Share Market 与 Client Market。
+
+## Pages
+
+- [TokenSwitch 是什么](https://docs.tokenswitch.org/)
+- [出租 Client](https://docs.tokenswitch.org/client-market/host-provider/)
+- [Client Market 概览](https://docs.tokenswitch.org/client-market/overview/)
+- [租用 Client](https://docs.tokenswitch.org/client-market/rent-host/)
+- [架构](https://docs.tokenswitch.org/intro/architecture/)
+- [关键概念](https://docs.tokenswitch.org/intro/concepts/)
+- [角色与入门路径](https://docs.tokenswitch.org/intro/roles/)
+- [准入策略](https://docs.tokenswitch.org/provider/access/)
+- [添加 Provider 和账号](https://docs.tokenswitch.org/provider/add-provider/)
+- [收入与余额](https://docs.tokenswitch.org/provider/billing/)
+- [看用量](https://docs.tokenswitch.org/provider/dashboard/)
+- [安装 Client](https://docs.tokenswitch.org/provider/install/)
+- [挂到 Share Market](https://docs.tokenswitch.org/provider/listing/)
+- [定价与服务期限](https://docs.tokenswitch.org/provider/pricing/)
+- [Share Owner 快速上手](https://docs.tokenswitch.org/provider/quickstart/)
+- [创建 Share](https://docs.tokenswitch.org/provider/share/)
+- [更新历史](https://docs.tokenswitch.org/reference/changelog/)
+- [常见问题](https://docs.tokenswitch.org/reference/faq/)
+- [术语表](https://docs.tokenswitch.org/reference/glossary/)
+- [相关链接](https://docs.tokenswitch.org/reference/links/)
+- [已下线功能](https://docs.tokenswitch.org/reference/retired/)
+- [Router 环境变量](https://docs.tokenswitch.org/reference/router-env/)
+- [安全与边界](https://docs.tokenswitch.org/reference/security/)
+- [Dashboard](https://docs.tokenswitch.org/router/dashboard/)
+- [登录与密码](https://docs.tokenswitch.org/router/login/)
+- [Share 访问与脱敏](https://docs.tokenswitch.org/router/share-access/)
+- [接入 Client](https://docs.tokenswitch.org/self-host/client-onboard/)
+- [域名与 TLS](https://docs.tokenswitch.org/self-host/dns-tls/)
+- [自部署概览](https://docs.tokenswitch.org/self-host/overview/)
+- [部署 Router](https://docs.tokenswitch.org/self-host/router-deploy/)
+- [钱包与计费](https://docs.tokenswitch.org/share-market/billing/)
+- [租 Share 快速上手](https://docs.tokenswitch.org/share-market/quickstart/)
+- [挑位子和租用](https://docs.tokenswitch.org/share-market/rent/)
+- [用 CLI 调用](https://docs.tokenswitch.org/share-market/using-cli/)
+
+## Notes
+
+- 每个页面的原始 markdown 可在相同路径加 .md 后缀获取（如 /intro/architecture.md）。
+- 官网与机器可读文件: https://tokenswitch.org/llms.txt

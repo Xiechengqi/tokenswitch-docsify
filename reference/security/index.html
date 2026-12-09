@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>安全与边界 — TokenSwitch 文档</title>
+    <link rel="icon" href="/_media/favicon.ico" />
+    <meta
+      name="keywords"
+      content="TokenSwitch,tokenswitch-client,tokenswitch-router,Claude Code,Codex,Gemini CLI,token,share,拼车"
+    />
+    <meta
+      name="description"
+      content="这一页写明凭据在哪里终止、什么是公开的、什么绝不公开，以及各方各自负责什么。"
+    />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <link rel="canonical" href="https://docs.tokenswitch.org/reference/security/" />
+    <meta property="og:site_name" content="TokenSwitch 文档" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="安全与边界 — TokenSwitch 文档" />
+    <meta property="og:url" content="https://docs.tokenswitch.org/reference/security/" />
+    <meta
+      property="og:description"
+      content="这一页写明凭据在哪里终止、什么是公开的、什么绝不公开，以及各方各自负责什么。"
+    />
+
+    <!-- Self-hosted (see docs/vendor/VERSIONS.txt). jsdelivr is unreachable from
+         parts of the audience this site is written for; a blocked CDN renders
+         the whole page blank, for readers and for crawlers alike. -->
+    <link rel="stylesheet" href="/vendor/docsify/vue.css" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "@id": "https://docs.tokenswitch.org/#website",
+        "name": "TokenSwitch 文档",
+        "url": "https://docs.tokenswitch.org/",
+        "inLanguage": "zh-Hans",
+        "publisher": {
+          "@type": "Organization",
+          "name": "TokenSwitch",
+          "url": "https://tokenswitch.org/",
+          "sameAs": [
+            "https://github.com/Xiechengqi/tokenswitch-client",
+            "https://github.com/Xiechengqi/tokenswitch-router"
+          ]
+        }
+      }
+    </script>
+    <link rel="alternate" type="text/markdown" href="/reference/security.md" />
+</head>
+
+  <body>
+    <div id="app"><aside class="sidebar"><nav class="sidebar-nav"><ul>
+<li><p>总览</p>
+<ul>
+<li><a href="/">TokenSwitch 是什么</a></li>
+<li><a href="/intro/architecture">架构</a></li>
+<li><a href="/intro/concepts">关键概念</a></li>
+<li><a href="/intro/roles">角色与入门路径</a></li>
+</ul>
+</li>
+<li><p>租 Share（用 token）</p>
+<ul>
+<li><a href="/share-market/quickstart">快速开始</a></li>
+<li><a href="/share-market/rent">挑选与租用拼车位</a></li>
+<li><a href="/share-market/using-cli">在 CLI 中使用</a></li>
+<li><a href="/share-market/billing">钱包与计费</a></li>
+</ul>
+</li>
+<li><p>Share Owner（出 token）</p>
+<ul>
+<li><a href="/provider/quickstart">快速开始</a></li>
+<li><a href="/provider/install">安装 Client</a></li>
+<li><a href="/provider/add-provider">添加供应商与账号</a></li>
+<li><a href="/provider/share">创建 Share</a></li>
+<li><a href="/provider/listing">挂售拼车位</a></li>
+<li><a href="/provider/pricing">定价与服务期限</a></li>
+<li><a href="/provider/access">市场准入</a></li>
+<li><a href="/provider/billing">收入与余额</a></li>
+<li><a href="/provider/dashboard">看用量</a></li>
+</ul>
+</li>
+<li><p>Client Market（出租 / 租用在线 Client）</p>
+<ul>
+<li><a href="/client-market/overview">概览</a></li>
+<li><a href="/client-market/host-provider">出租 Client</a></li>
+<li><a href="/client-market/rent-host">租用 Client</a></li>
+</ul>
+</li>
+<li><p>路由公开面</p>
+<ul>
+<li><a href="/router/dashboard">Dashboard</a></li>
+<li><a href="/router/login">邮箱登录</a></li>
+<li><a href="/router/share-access">Share 访问与脱敏</a></li>
+</ul>
+</li>
+<li><p>自部署</p>
+<ul>
+<li><a href="/self-host/overview">概览</a></li>
+<li><a href="/self-host/router-deploy">部署 Router</a></li>
+<li><a href="/self-host/client-onboard">接入 Client</a></li>
+<li><a href="/self-host/dns-tls">域名与 TLS</a></li>
+</ul>
+</li>
+<li><p>参考</p>
+<ul>
+<li><a href="/reference/glossary">术语表</a></li>
+<li><a href="/reference/faq">常见问题</a></li>
+<li><a href="/reference/security">安全与边界</a></li>
+<li><a href="/reference/router-env">Router 环境变量</a></li>
+<li><a href="/reference/retired">已下线功能</a></li>
+<li><a href="/reference/changelog">更新历史</a></li>
+<li><a href="/reference/links">相关链接</a></li>
+</ul>
+</li>
+</ul>
+</nav></aside>
+<main class="content"><article class="markdown-section"><h1>安全与边界</h1>
+<p>这一页写明<strong>凭据在哪里终止</strong>、<strong>什么是公开的</strong>、<strong>什么绝不公开</strong>，以及各方各自负责什么。</p>
+<h2>凭据的三层终止</h2>
+<p>系统里有三类凭据，它们分别在不同的地方终止，互不透传。</p>
+<pre><code class="language-text">买家的 Router API Token
+  └── 终止于 Router
+        Router 校验 scope share:invoke，解析出用户主体
+        Client 永远看不到这个 Token
+
+Share 内部密钥
+  └── 绑定在隧道路由上
+        Client 只看到这个，用来确认「这是我的哪个 Share」
+
+供应商凭据（Claude / Codex / Gemini API Key、OAuth token）
+  └── 终止于 Client
+        永不上行到 Router，永不出现在任何公开面
+</code></pre>
+<p>换句话说：<strong>Router 不持有供应商凭据，Client 不持有买家凭据。</strong></p>
+<h2>边缘鉴权</h2>
+<p>买家用自己的 Router 用户 API Token 调用 Share URL。三种头都接受：</p>
+<pre><code class="language-text">Authorization: Bearer &lt;token&gt;
+x-api-key: &lt;token&gt;
+x-goog-api-key: &lt;token&gt;
+</code></pre>
+<p>失败返回：</p>
+<table>
+<thead>
+<tr>
+<th>情况</th>
+<th>响应</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>一个头都没带</td>
+<td><code>401 missing-router-api-token</code></td>
+</tr>
+<tr>
+<td>Token 无效 / 无 <code>share:invoke</code> scope</td>
+<td><code>401 invalid-router-api-token</code></td>
+</tr>
+</tbody></table>
+<h2>⚠️ Router 用户 API Token 以明文存储</h2>
+<p>Router 把用户 API Token 存在明文列（<code>user_api_tokens.token_plaintext</code>）里，以支持在界面上重复显示。</p>
+<p><strong>含义</strong>：数据库泄露 == 活跃 Token 泄露。</p>
+<p>对自部署运维方：数据库文件、备份和 Turso 凭据要按「等同于全量用户凭据」的级别保护。</p>
+<h2>Ingress 上下文签名</h2>
+<p>Router 转发给 Client 时附带签名上下文。</p>
+<ul>
+<li><strong>非对称新鲜度窗口</strong>：最多接受 30 秒之前签发、5 秒之内的未来</li>
+<li>校验失败返回<strong>空 body 的 401</strong>，不泄露任何诊断信息；诊断只走回 Router 的内部响应头</li>
+<li>Router 必须剥掉调用方自带的 <code>x-user-email</code> / <code>x-user-country*</code></li>
+<li>Client 的推理上下文<strong>只接受</strong>签名上下文重新注入的 <code>x-tokenswitch-user-*</code></li>
+<li><code>is_internal_share_context_header()</code> 会剥掉来自公网来源的 <code>x-tokenswitch-ingress-*</code></li>
+</ul>
+<p>因为窗口很窄，<strong>Router 主机的时钟漂移会直接变成 401</strong>。Router 内建时钟监控只观测和告警，不修改系统时间。</p>
+<h2>请求体上限协商</h2>
+<p>三档上限（普通 10 MB / 媒体 32 MB / 图片 48 MB，均可配置）。Router 在每个转发请求上写一个<strong>未签名</strong>的 <code>x-tokenswitch-ingress-body-limit</code>（十进制字节），Client 取 <code>min(本地上限, 声明值)</code>。</p>
+<p><strong>为什么未签名是安全的</strong>：伪造这个头只能<strong>降低</strong>上限，不能提高。最坏结果是自己的请求被更早拒绝。</p>
+<p>上限是<strong>内存缓冲上限，不是限速</strong>。请求体读取发生在 <code>try_acquire_share_permit</code> <strong>之前</strong>，所以超限返回 <code>413</code> 时<strong>不消耗 Share 并发</strong>。</p>
+<h2>公开数据边界</h2>
+<p>Router 的公开面<strong>刻意</strong>公开一部分供给、健康和交易对手信息。这不是疏忽，是产品设计；但公开范围按角色和接口裁剪，不能理解为“所有邮箱都公开”。</p>
+<p>当前边界：</p>
+<ul>
+<li>Client 的 owner / 卖家邮箱可以在 Client 或 Client Market 供给信息中公开</li>
+<li>Client Market 的<strong>租户邮箱不公开</strong>：只有该租约的卖家、租户本人和 Router 管理员能看到；其他人只看到「已租出」</li>
+<li>Share Owner / 供应商可能向交易对手展示邮箱或自行填写的业务联系方式</li>
+<li>公开 Provider 排名使用稳定公开名称和 opaque ID，不直接暴露 canonical email、Router user ID、余额或合同金额</li>
+<li>Share 的最近错误快照中，Owner / 管理员能看到完整 caller email，匿名和非 Owner 用户看到脱敏邮箱</li>
+<li>公开服务事件只使用白名单字段；不发布买家身份、钱包余额、付款 reference、私有争议或原始诊断</li>
+</ul>
+<p>旧的供应商直收轨道（赊账 / 账单）历史事件可能仍包含当时公开发布过的发票金额、收款方式、付款凭证号、凭证图片 URL 或争议原因。这些记录只作历史证据，不代表平台钱包继续公开同类资金信息。</p>
+<p><strong>平台钱包的数据不公开</strong>：余额、充值、钱包流水、转账和收入只有你本人能看（Router 运营方处理充值核对和争议时能看到相关记录）。资金接口按登录用户或管理员权限过滤，并设置 <code>Cache-Control: private, no-store</code>。</p>
+<p>**参与市场即意味着你的身份或联系方式可能按上述规则展示给交易对手。**如果这对你不可接受，不要挂售或租用。</p>
+<h2>唯一的保密例外</h2>
+<p>以下内容<strong>绝不</strong>出现在数据库、API、日志或界面中 —— 没有例外，没有「脱敏后可见」：</p>
+<ul>
+<li>API Key</li>
+<li>OAuth / Session token</li>
+<li>Cookie</li>
+<li><code>Authorization</code> 头</li>
+<li>密码</li>
+<li>secret</li>
+<li>私钥</li>
+<li>SSH / lease 凭据</li>
+</ul>
+<p>唯一的窄例外：旧收款资料里的 <code>PaymentMethod.token</code> 在 <code>kind=crypto</code> 且值为 <code>USDT</code> / <code>USDC</code> 时允许出现 —— 因为那是币种标识，不是凭据。</p>
+<p>支付渠道的 API / Webhook 密钥另走一套：用独立的支付主密钥加密后存库，Settings 读接口不回显明文。</p>
+<p>**争议材料和公开事件数据里也不允许出现凭据。**提交争议时不要粘贴日志原文。</p>
+<h2>Client 日志的可见性</h2>
+<table>
+<thead>
+<tr>
+<th>查看者</th>
+<th>上限</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>已验证的 Client Owner</td>
+<td>100 行</td>
+</tr>
+<tr>
+<td>匿名访客</td>
+<td>10 行</td>
+</tr>
+<tr>
+<td>非 Owner 的登录用户</td>
+<td>10 行</td>
+</tr>
+<tr>
+<td>非 Owner 的管理员</td>
+<td>10 行</td>
+</tr>
+</tbody></table>
+<p>匿名公开投影另外限制为<strong>最近 5 分钟</strong>（<code>SERVER_LOG_PUBLIC_ENABLED</code> 可关）。</p>
+<p>Client 审计日志落在 Router 自有的 JSONL / gzip 文件里，不进业务数据库。</p>
+<h2>速率限制与滥用保护</h2>
+<p>登录：</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>默认</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>验证码有效期</td>
+<td>300 秒</td>
+</tr>
+<tr>
+<td>发码冷却</td>
+<td>60 秒（必须 &lt; TTL）</td>
+</tr>
+<tr>
+<td>单挑战最大输错</td>
+<td>5 次</td>
+</tr>
+<tr>
+<td>单邮箱每小时</td>
+<td>30 次</td>
+</tr>
+<tr>
+<td>单 IP 每小时</td>
+<td>20 次</td>
+</tr>
+<tr>
+<td>单来源每小时</td>
+<td>10 次</td>
+</tr>
+</tbody></table>
+<p>通用：10 分钟内 10 次失败 → 封禁 1 小时。</p>
+<p>并发限流有 <strong>6 个独立的 key</strong>：<code>share_id</code>、<code>share_id:app</code>、<code>share_id:app:email</code>、用户 IP（免费档）、图片任务、市场邮箱。</p>
+<p>Client 注册另有三层速率桶（来源 / 全局 / 公钥）、三层新身份持久化额度，以及一道未绑定 Owner installation 的总水位闸。</p>
+<h2>真实客户端 IP</h2>
+<p><code>src/cf.rs</code> <strong>硬编码</strong> Cloudflare 的 IPv4 / IPv6 段，<strong>不调用任何 Cloudflare API</strong>。</p>
+<ul>
+<li>对端在 CF 段内 → 信任 <code>CF-Connecting-IP</code> / <code>CF-IPCountry</code> / <code>CF-ASN</code></li>
+<li>否则 → 用 socket 对端 IP</li>
+</ul>
+<p>这意味着换用其他 CDN 时需要改代码，不是改配置。</p>
+<h2>请求生命周期与兜底</h2>
+<p>六个独立阶段边界（请求体 / 响应头 / 首个业务事件 / 业务空闲 / 下游背压 / 绝对生存期）。后台 pump 会持续读取上游响应，所以<strong>即使调用方停止消费，并发也会释放</strong>。</p>
+<p>10 秒周期的 watchdog 按唯一 lease 幂等回收漏网请求并告警，<strong>从不重启 Router</strong>。</p>
+<p>管理员兜底：<code>POST /v1/admin/proxy/share-requests/force-release</code>，<code>requestId</code> 与 <code>shareId</code> 二选一（恰好一个）。</p>
+<h2>谁负责什么</h2>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>负责</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>买家</strong></td>
+<td>保管自己的 API Token；充值时按订单核对网络、币种和精确金额，不重复付款；转账前核对收款邮箱；接受公开面会显示自己的邮箱</td>
+</tr>
+<tr>
+<td><strong>Share Owner</strong></td>
+<td>保管供应商凭据；Client 进程的存活；接受公开面会显示自己的邮箱</td>
+</tr>
+<tr>
+<td><strong>Client 卖家</strong></td>
+<td>主机与 Client 进程本身的安全；理解租期内应用管理权归租户，但不提供 root、SSH 或 Web Terminal</td>
+</tr>
+<tr>
+<td><strong>Router 运维方</strong></td>
+<td>数据库与备份（内含明文 Token 和平台钱包账本）；支付主密钥备份；NTP；TLS；告警渠道。作为 Router Owner：配置支付渠道与费率，核对待查充值，处理支付核对与服务争议</td>
+</tr>
+</tbody></table>
+<p>⚠️ **Router 不负责保持 Client 存活。**见 <a href="/reference/faq">FAQ</a>。</p>
+<h2>自部署运维方的检查清单</h2>
+<ul>
+<li><input disabled="" type="checkbox"> <code>$HOME/.tokenswitch-router/.env</code> 权限收紧（它会覆盖进程环境变量，且含 Turso token、Resend key、Telegram token）</li>
+<li><input disabled="" type="checkbox"> 数据库文件与备份按「全量用户凭据」级别保护</li>
+<li><input disabled="" type="checkbox"> NTP 已配置且被监控</li>
+<li><input disabled="" type="checkbox"> SSH 公开地址走 DNS-only 记录，不经 CDN 代理</li>
+<li><input disabled="" type="checkbox"> Router 的 systemd 配 <code>Restart=always</code></li>
+<li><input disabled="" type="checkbox"> 备份策略覆盖 libSQL 业务库（metrics 库可丢）</li>
+<li><input disabled="" type="checkbox"> 支付主密钥（数据目录下的 <code>market-payment-master-key</code>，或 <code>TOKENSWITCH_ROUTER_MARKET_PAYMENT_MASTER_KEY(S)</code>）和数据库<strong>分开</strong>备份；库里已有支付凭据而主密钥缺失时 Router 拒绝启动</li>
+<li><input disabled="" type="checkbox"> 用户通知 Bot 与运维告警 Bot 用两个不同的 Telegram Token</li>
+</ul>
+<h2>Client 侧的数据文件</h2>
+<p>Client 数据目录下的这些文件可能包含 token、secret 或账号信息，<strong>绝不能提交到 git</strong>：</p>
+<pre><code class="language-text">accounts.json      accounts.key       providers.json
+shares.json        tunnels.json       usage/
+image-capabilities/
+</code></pre>
+<p><code>tokenswitch-client config print</code> 输出的是脱敏摘要，<strong>不打印</strong> password / API token hash、router private key / control secret、provider / account token。</p>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="/router/share-access">Share 访问与脱敏</a></li>
+<li><a href="/reference/router-env">Router 环境变量</a></li>
+<li><a href="/reference/faq">常见问题</a></li>
+</ul>
+</article></main></div>
+    <script>
+      /* Every route is also a real directory index on GitHub Pages (see
+         `tools/build-docs-site.mjs`), so history mode answers 200 instead of the
+         404.html fallback — a crawler that gets a 404 status will not index the
+         page no matter what the body says. */
+      const SITE_ORIGIN = 'https://docs.tokenswitch.org';
+
+      /* This site used hash routing until it moved to history mode. Old links
+         live on in READMEs, chat logs, bookmarks and search results, and
+         docsify does not translate them, so `/#/intro/architecture` would
+         silently land on the cover page. Rewrite before docsify boots. */
+      if (window.location.hash.startsWith('#/')) {
+        const target = window.location.hash.slice(1);
+        window.history.replaceState(null, '', target === '/' ? '/' : target);
+      }
+
+      /* GitHub Pages 301s every extensionless deep link to its trailing-slash
+         directory index. docsify reads a trailing slash as "load README.md in
+         this directory", so deep links used to boot straight into its 404 page
+         even though the prerendered content was right there. Strip the slash
+         back off before docsify boots; canonical URLs keep the trailing slash,
+         so this only changes which markdown docsify fetches, not the address
+         a crawler indexes. */
+      if (
+        window.location.pathname !== '/' &&
+        window.location.pathname.endsWith('/') &&
+        !window.location.hash.startsWith('#/')
+      ) {
+        window.history.replaceState(
+          null,
+          '',
+          window.location.pathname.replace(/\/+$/, '') + window.location.search,
+        );
+      }
+
+      function canonicalUrl() {
+        const path = window.location.pathname.replace(/index\.html$/, '');
+        return SITE_ORIGIN + (path.endsWith('/') ? path : `${path}/`);
+      }
+
+      /** Keep <link rel=canonical>/og:url in step with the client-side route. */
+      const canonicalPlugin = (hook) => {
+        hook.doneEach(() => {
+          const href = canonicalUrl();
+          const link =
+            document.querySelector('link[rel="canonical"]') ||
+            document.head.appendChild(
+              Object.assign(document.createElement('link'), {
+                rel: 'canonical',
+              }),
+            );
+          link.href = href;
+
+          const ogUrl = document.querySelector('meta[property="og:url"]');
+          if (ogUrl) ogUrl.setAttribute('content', href);
+
+          const ogTitle = document.querySelector('meta[property="og:title"]');
+          if (ogTitle) ogTitle.setAttribute('content', document.title);
+
+          /* Retired stubs are reachable so old links survive, but they are
+             dead ends — keep them out of the index. */
+          const section = document.querySelector('.markdown-section');
+          const retired = !!section && section.textContent.includes('本页已下线');
+          let robots = document.querySelector('meta[name="robots"]');
+          if (retired && !robots) {
+            robots = document.head.appendChild(
+              Object.assign(document.createElement('meta'), { name: 'robots' }),
+            );
+          }
+          if (robots) {
+            robots.setAttribute(
+              'content',
+              retired ? 'noindex,follow' : 'index,follow',
+            );
+          }
+
+          const first = document.querySelector('#main > p, .markdown-section > p');
+          const summary = first && first.textContent.trim().slice(0, 160);
+          if (summary) {
+            for (const sel of [
+              'meta[name="description"]',
+              'meta[property="og:description"]',
+            ]) {
+              const el = document.querySelector(sel);
+              if (el) el.setAttribute('content', summary);
+            }
+          }
+        });
+      };
+
+      window.$docsify = {
+        name: 'TokenSwitch',
+        nameLink: '/',
+        repo: 'Xiechengqi/tokenswitch-docsify',
+        routerMode: 'history',
+        basePath: '/',
+        auto2top: true,
+        coverpage: true,
+        loadSidebar: true,
+        loadNavbar: true,
+        maxLevel: 4,
+        subMaxLevel: 2,
+        search: {
+          noData: '没有结果',
+          placeholder: '搜索',
+          paths: 'auto',
+          depth: 6,
+        },
+        plugins: [canonicalPlugin],
+      };
+    </script>
+    <script src="/vendor/docsify/docsify.min.js"></script>
+    <script src="/vendor/docsify/search.min.js"></script>
+    <script src="/vendor/prism/prism-bash.min.js"></script>
+    <script src="/vendor/prism/prism-toml.min.js"></script>
+    <script src="/vendor/prism/prism-rust.min.js"></script>
+    <script src="/vendor/prism/prism-json.min.js"></script>
+    <script src="/vendor/prism/prism-ini.min.js"></script>
+  </body>
+</html>

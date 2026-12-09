@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>用 CLI 调用 — TokenSwitch 文档</title>
+    <link rel="icon" href="/_media/favicon.ico" />
+    <meta
+      name="keywords"
+      content="TokenSwitch,tokenswitch-client,tokenswitch-router,Claude Code,Codex,Gemini CLI,token,share,拼车"
+    />
+    <meta
+      name="description"
+      content="租到位子后，你拿到的是一个 Share URL，形如 https://&lt;子域名&gt;.jptokenswitch.cc。"
+    />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <link rel="canonical" href="https://docs.tokenswitch.org/share-market/using-cli/" />
+    <meta property="og:site_name" content="TokenSwitch 文档" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="用 CLI 调用 — TokenSwitch 文档" />
+    <meta property="og:url" content="https://docs.tokenswitch.org/share-market/using-cli/" />
+    <meta
+      property="og:description"
+      content="租到位子后，你拿到的是一个 Share URL，形如 https://&lt;子域名&gt;.jptokenswitch.cc。"
+    />
+
+    <!-- Self-hosted (see docs/vendor/VERSIONS.txt). jsdelivr is unreachable from
+         parts of the audience this site is written for; a blocked CDN renders
+         the whole page blank, for readers and for crawlers alike. -->
+    <link rel="stylesheet" href="/vendor/docsify/vue.css" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "@id": "https://docs.tokenswitch.org/#website",
+        "name": "TokenSwitch 文档",
+        "url": "https://docs.tokenswitch.org/",
+        "inLanguage": "zh-Hans",
+        "publisher": {
+          "@type": "Organization",
+          "name": "TokenSwitch",
+          "url": "https://tokenswitch.org/",
+          "sameAs": [
+            "https://github.com/Xiechengqi/tokenswitch-client",
+            "https://github.com/Xiechengqi/tokenswitch-router"
+          ]
+        }
+      }
+    </script>
+    <link rel="alternate" type="text/markdown" href="/share-market/using-cli.md" />
+</head>
+
+  <body>
+    <div id="app"><aside class="sidebar"><nav class="sidebar-nav"><ul>
+<li><p>总览</p>
+<ul>
+<li><a href="/">TokenSwitch 是什么</a></li>
+<li><a href="/intro/architecture">架构</a></li>
+<li><a href="/intro/concepts">关键概念</a></li>
+<li><a href="/intro/roles">角色与入门路径</a></li>
+</ul>
+</li>
+<li><p>租 Share（用 token）</p>
+<ul>
+<li><a href="/share-market/quickstart">快速开始</a></li>
+<li><a href="/share-market/rent">挑选与租用拼车位</a></li>
+<li><a href="/share-market/using-cli">在 CLI 中使用</a></li>
+<li><a href="/share-market/billing">钱包与计费</a></li>
+</ul>
+</li>
+<li><p>Share Owner（出 token）</p>
+<ul>
+<li><a href="/provider/quickstart">快速开始</a></li>
+<li><a href="/provider/install">安装 Client</a></li>
+<li><a href="/provider/add-provider">添加供应商与账号</a></li>
+<li><a href="/provider/share">创建 Share</a></li>
+<li><a href="/provider/listing">挂售拼车位</a></li>
+<li><a href="/provider/pricing">定价与服务期限</a></li>
+<li><a href="/provider/access">市场准入</a></li>
+<li><a href="/provider/billing">收入与余额</a></li>
+<li><a href="/provider/dashboard">看用量</a></li>
+</ul>
+</li>
+<li><p>Client Market（出租 / 租用在线 Client）</p>
+<ul>
+<li><a href="/client-market/overview">概览</a></li>
+<li><a href="/client-market/host-provider">出租 Client</a></li>
+<li><a href="/client-market/rent-host">租用 Client</a></li>
+</ul>
+</li>
+<li><p>路由公开面</p>
+<ul>
+<li><a href="/router/dashboard">Dashboard</a></li>
+<li><a href="/router/login">邮箱登录</a></li>
+<li><a href="/router/share-access">Share 访问与脱敏</a></li>
+</ul>
+</li>
+<li><p>自部署</p>
+<ul>
+<li><a href="/self-host/overview">概览</a></li>
+<li><a href="/self-host/router-deploy">部署 Router</a></li>
+<li><a href="/self-host/client-onboard">接入 Client</a></li>
+<li><a href="/self-host/dns-tls">域名与 TLS</a></li>
+</ul>
+</li>
+<li><p>参考</p>
+<ul>
+<li><a href="/reference/glossary">术语表</a></li>
+<li><a href="/reference/faq">常见问题</a></li>
+<li><a href="/reference/security">安全与边界</a></li>
+<li><a href="/reference/router-env">Router 环境变量</a></li>
+<li><a href="/reference/retired">已下线功能</a></li>
+<li><a href="/reference/changelog">更新历史</a></li>
+<li><a href="/reference/links">相关链接</a></li>
+</ul>
+</li>
+</ul>
+</nav></aside>
+<main class="content"><article class="markdown-section"><h1>用 CLI 调用</h1>
+<p>租到位子后，你拿到的是一个 <strong>Share URL</strong>，形如 <code>https://&lt;子域名&gt;.jptokenswitch.cc</code>。</p>
+<p>它就是一个标准协议端点。Claude Code、Codex CLI、Gemini CLI 直接指过去即可，不需要装插件、不需要改代码。</p>
+<h2>凭据</h2>
+<p>统一用你的 <strong>Router API Token</strong>（<code>/account/api-keys</code> 获取）。</p>
+<p>三个请求头任选其一，Router 都接受：</p>
+<pre><code class="language-text">Authorization: Bearer &lt;token&gt;
+x-api-key: &lt;token&gt;
+x-goog-api-key: &lt;token&gt;
+</code></pre>
+<p>这正好覆盖三个 CLI 各自的习惯，所以直接设它们各自的环境变量就行。</p>
+<h2>Claude Code</h2>
+<pre><code class="language-bash">export ANTHROPIC_BASE_URL=&quot;https://&lt;子域名&gt;.jptokenswitch.cc&quot;
+export ANTHROPIC_AUTH_TOKEN=&quot;&lt;你的 Router API Token&gt;&quot;
+claude
+</code></pre>
+<p>走 <code>POST /v1/messages</code>。Anthropic Messages 原生协议，流式正常工作。</p>
+<p>写进 shell 配置文件可以持久生效：</p>
+<pre><code class="language-bash">echo &#39;export ANTHROPIC_BASE_URL=&quot;https://&lt;子域名&gt;.jptokenswitch.cc&quot;&#39; &gt;&gt; ~/.bashrc
+echo &#39;export ANTHROPIC_AUTH_TOKEN=&quot;&lt;token&gt;&quot;&#39; &gt;&gt; ~/.bashrc
+</code></pre>
+<h2>Codex CLI</h2>
+<pre><code class="language-bash">export OPENAI_BASE_URL=&quot;https://&lt;子域名&gt;.jptokenswitch.cc/v1&quot;
+export OPENAI_API_KEY=&quot;&lt;你的 Router API Token&gt;&quot;
+codex
+</code></pre>
+<p>走 <code>POST /v1/responses</code> 与 <code>POST /v1/chat/completions</code>。两种协议在 Client 侧可以互转，所以上游是哪一种都能服务。</p>
+<h2>Gemini CLI</h2>
+<pre><code class="language-bash">export GOOGLE_GEMINI_BASE_URL=&quot;https://&lt;子域名&gt;.jptokenswitch.cc&quot;
+export GEMINI_API_KEY=&quot;&lt;你的 Router API Token&gt;&quot;
+gemini
+</code></pre>
+<p>走 <code>POST /v1beta/*</code>，Generative API 透传。</p>
+<h2>直接用 curl 验证</h2>
+<p>最省事的连通性检查：</p>
+<pre><code class="language-bash">curl -s https://&lt;子域名&gt;.jptokenswitch.cc/v1/models \
+  -H &quot;Authorization: Bearer &lt;token&gt;&quot;
+</code></pre>
+<p>返回模型列表就说明链路通了：你的 Token 有效、准入通过、Owner 的机器在线、上游可达。</p>
+<p>打一次真实推理：</p>
+<pre><code class="language-bash">curl -s https://&lt;子域名&gt;.jptokenswitch.cc/v1/messages \
+  -H &quot;Authorization: Bearer &lt;token&gt;&quot; \
+  -H &quot;content-type: application/json&quot; \
+  -d &#39;{
+    &quot;model&quot;: &quot;claude-sonnet-4-5&quot;,
+    &quot;max_tokens&quot;: 64,
+    &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;ping&quot;}]
+  }&#39;
+</code></pre>
+<p><code>model</code> 填 Owner 那边实际支持的模型 —— 用上面的 <code>/v1/models</code> 看有哪些。</p>
+<h2>可用入口</h2>
+<p>同一个 Share URL 下：</p>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>POST /v1/messages</code></td>
+<td>Anthropic Messages（Claude Code）</td>
+</tr>
+<tr>
+<td><code>POST /v1/chat/completions</code></td>
+<td>OpenAI Chat Completions</td>
+</tr>
+<tr>
+<td><code>POST /v1/responses</code></td>
+<td>OpenAI Responses（Codex CLI）</td>
+</tr>
+<tr>
+<td><code>GET /v1/responses</code></td>
+<td>Responses 的 WebSocket 通道</td>
+</tr>
+<tr>
+<td><code>POST /v1beta/*</code></td>
+<td>Gemini Generative API</td>
+</tr>
+<tr>
+<td><code>GET /v1/models</code>、<code>GET /models</code></td>
+<td>模型列表</td>
+</tr>
+<tr>
+<td><code>POST /v1/images/generations</code>、<code>POST /v1/images/edits</code></td>
+<td>图像生成与编辑</td>
+</tr>
+</tbody></table>
+<p>具体哪些能用，取决于 Owner 在这个 Share 上绑了什么账号。</p>
+<h2>接其他 OpenAI 兼容工具</h2>
+<p>任何允许自定义 OpenAI 端点的工具（aider、Continue 等）都可以：</p>
+<ul>
+<li>Base URL：<code>https://&lt;子域名&gt;.jptokenswitch.cc/v1</code></li>
+<li>API Key：你的 Router API Token</li>
+</ul>
+<h2>请求体大小</h2>
+<p>Router 按三档限制请求体：普通 10 MB、视频 32 MB、图片 48 MB（Router 管理员可调）。超限返回 <code>413</code>，<strong>且不消耗你的并发额度</strong>。</p>
+<p>Client 侧生效上限取 <code>min(Client 本地配置, Router 声明值)</code>，所以实际天花板可能比上面更低 —— Owner 可以主动收紧。</p>
+<h2>排障</h2>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>含义</th>
+<th>怎么办</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>401 missing-router-api-token</code></td>
+<td>没带 Token</td>
+<td>检查环境变量是否真的导出到了 CLI 进程</td>
+</tr>
+<tr>
+<td><code>401 invalid-router-api-token</code></td>
+<td>Token 无效或已重置</td>
+<td>到 <code>/account/api-keys</code> 重新取</td>
+</tr>
+<tr>
+<td><code>401</code> 空正文</td>
+<td>上下文验签失败（时钟偏差等）</td>
+<td>校准本机时间；持续出现就联系 Owner</td>
+</tr>
+<tr>
+<td><code>403</code></td>
+<td>准入不通过</td>
+<td>到 Share Market「我的租用」看租约是否还有效、是否因余额不足被暂停</td>
+</tr>
+<tr>
+<td><code>413</code></td>
+<td>请求体超限</td>
+<td>减小上下文或附件</td>
+</tr>
+<tr>
+<td><code>503 connection-lost-cached</code></td>
+<td>Owner 的机器离线</td>
+<td>到市场页看在线状态，等或换位子</td>
+</tr>
+<tr>
+<td>429 类错误</td>
+<td>撞到并发或用量额度</td>
+<td>看 <code>/account/consumer-usage</code></td>
+</tr>
+</tbody></table>
+<p>区分「你的问题」和「对面的问题」：<code>/v1/models</code> 通但推理不通，多半是 Owner 那边上游的事；<code>/v1/models</code> 就不通，先查自己的 Token 和租约。</p>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="/share-market/rent">挑位子和租用</a></li>
+<li><a href="/share-market/billing">钱包与计费</a></li>
+<li><a href="/reference/faq">常见问题</a></li>
+</ul>
+</article></main></div>
+    <script>
+      /* Every route is also a real directory index on GitHub Pages (see
+         `tools/build-docs-site.mjs`), so history mode answers 200 instead of the
+         404.html fallback — a crawler that gets a 404 status will not index the
+         page no matter what the body says. */
+      const SITE_ORIGIN = 'https://docs.tokenswitch.org';
+
+      /* This site used hash routing until it moved to history mode. Old links
+         live on in READMEs, chat logs, bookmarks and search results, and
+         docsify does not translate them, so `/#/intro/architecture` would
+         silently land on the cover page. Rewrite before docsify boots. */
+      if (window.location.hash.startsWith('#/')) {
+        const target = window.location.hash.slice(1);
+        window.history.replaceState(null, '', target === '/' ? '/' : target);
+      }
+
+      /* GitHub Pages 301s every extensionless deep link to its trailing-slash
+         directory index. docsify reads a trailing slash as "load README.md in
+         this directory", so deep links used to boot straight into its 404 page
+         even though the prerendered content was right there. Strip the slash
+         back off before docsify boots; canonical URLs keep the trailing slash,
+         so this only changes which markdown docsify fetches, not the address
+         a crawler indexes. */
+      if (
+        window.location.pathname !== '/' &&
+        window.location.pathname.endsWith('/') &&
+        !window.location.hash.startsWith('#/')
+      ) {
+        window.history.replaceState(
+          null,
+          '',
+          window.location.pathname.replace(/\/+$/, '') + window.location.search,
+        );
+      }
+
+      function canonicalUrl() {
+        const path = window.location.pathname.replace(/index\.html$/, '');
+        return SITE_ORIGIN + (path.endsWith('/') ? path : `${path}/`);
+      }
+
+      /** Keep <link rel=canonical>/og:url in step with the client-side route. */
+      const canonicalPlugin = (hook) => {
+        hook.doneEach(() => {
+          const href = canonicalUrl();
+          const link =
+            document.querySelector('link[rel="canonical"]') ||
+            document.head.appendChild(
+              Object.assign(document.createElement('link'), {
+                rel: 'canonical',
+              }),
+            );
+          link.href = href;
+
+          const ogUrl = document.querySelector('meta[property="og:url"]');
+          if (ogUrl) ogUrl.setAttribute('content', href);
+
+          const ogTitle = document.querySelector('meta[property="og:title"]');
+          if (ogTitle) ogTitle.setAttribute('content', document.title);
+
+          /* Retired stubs are reachable so old links survive, but they are
+             dead ends — keep them out of the index. */
+          const section = document.querySelector('.markdown-section');
+          const retired = !!section && section.textContent.includes('本页已下线');
+          let robots = document.querySelector('meta[name="robots"]');
+          if (retired && !robots) {
+            robots = document.head.appendChild(
+              Object.assign(document.createElement('meta'), { name: 'robots' }),
+            );
+          }
+          if (robots) {
+            robots.setAttribute(
+              'content',
+              retired ? 'noindex,follow' : 'index,follow',
+            );
+          }
+
+          const first = document.querySelector('#main > p, .markdown-section > p');
+          const summary = first && first.textContent.trim().slice(0, 160);
+          if (summary) {
+            for (const sel of [
+              'meta[name="description"]',
+              'meta[property="og:description"]',
+            ]) {
+              const el = document.querySelector(sel);
+              if (el) el.setAttribute('content', summary);
+            }
+          }
+        });
+      };
+
+      window.$docsify = {
+        name: 'TokenSwitch',
+        nameLink: '/',
+        repo: 'Xiechengqi/tokenswitch-docsify',
+        routerMode: 'history',
+        basePath: '/',
+        auto2top: true,
+        coverpage: true,
+        loadSidebar: true,
+        loadNavbar: true,
+        maxLevel: 4,
+        subMaxLevel: 2,
+        search: {
+          noData: '没有结果',
+          placeholder: '搜索',
+          paths: 'auto',
+          depth: 6,
+        },
+        plugins: [canonicalPlugin],
+      };
+    </script>
+    <script src="/vendor/docsify/docsify.min.js"></script>
+    <script src="/vendor/docsify/search.min.js"></script>
+    <script src="/vendor/prism/prism-bash.min.js"></script>
+    <script src="/vendor/prism/prism-toml.min.js"></script>
+    <script src="/vendor/prism/prism-rust.min.js"></script>
+    <script src="/vendor/prism/prism-json.min.js"></script>
+    <script src="/vendor/prism/prism-ini.min.js"></script>
+  </body>
+</html>

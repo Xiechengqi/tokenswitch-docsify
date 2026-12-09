@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>更新历史 — TokenSwitch 文档</title>
+    <link rel="icon" href="/_media/favicon.ico" />
+    <meta
+      name="keywords"
+      content="TokenSwitch,tokenswitch-client,tokenswitch-router,Claude Code,Codex,Gemini CLI,token,share,拼车"
+    />
+    <meta
+      name="description"
+      content="各组件的详细版本记录见仓库 Releases："
+    />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <link rel="canonical" href="https://docs.tokenswitch.org/reference/changelog/" />
+    <meta property="og:site_name" content="TokenSwitch 文档" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="更新历史 — TokenSwitch 文档" />
+    <meta property="og:url" content="https://docs.tokenswitch.org/reference/changelog/" />
+    <meta
+      property="og:description"
+      content="各组件的详细版本记录见仓库 Releases："
+    />
+
+    <!-- Self-hosted (see docs/vendor/VERSIONS.txt). jsdelivr is unreachable from
+         parts of the audience this site is written for; a blocked CDN renders
+         the whole page blank, for readers and for crawlers alike. -->
+    <link rel="stylesheet" href="/vendor/docsify/vue.css" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "@id": "https://docs.tokenswitch.org/#website",
+        "name": "TokenSwitch 文档",
+        "url": "https://docs.tokenswitch.org/",
+        "inLanguage": "zh-Hans",
+        "publisher": {
+          "@type": "Organization",
+          "name": "TokenSwitch",
+          "url": "https://tokenswitch.org/",
+          "sameAs": [
+            "https://github.com/Xiechengqi/tokenswitch-client",
+            "https://github.com/Xiechengqi/tokenswitch-router"
+          ]
+        }
+      }
+    </script>
+    <link rel="alternate" type="text/markdown" href="/reference/changelog.md" />
+</head>
+
+  <body>
+    <div id="app"><aside class="sidebar"><nav class="sidebar-nav"><ul>
+<li><p>总览</p>
+<ul>
+<li><a href="/">TokenSwitch 是什么</a></li>
+<li><a href="/intro/architecture">架构</a></li>
+<li><a href="/intro/concepts">关键概念</a></li>
+<li><a href="/intro/roles">角色与入门路径</a></li>
+</ul>
+</li>
+<li><p>租 Share（用 token）</p>
+<ul>
+<li><a href="/share-market/quickstart">快速开始</a></li>
+<li><a href="/share-market/rent">挑选与租用拼车位</a></li>
+<li><a href="/share-market/using-cli">在 CLI 中使用</a></li>
+<li><a href="/share-market/billing">钱包与计费</a></li>
+</ul>
+</li>
+<li><p>Share Owner（出 token）</p>
+<ul>
+<li><a href="/provider/quickstart">快速开始</a></li>
+<li><a href="/provider/install">安装 Client</a></li>
+<li><a href="/provider/add-provider">添加供应商与账号</a></li>
+<li><a href="/provider/share">创建 Share</a></li>
+<li><a href="/provider/listing">挂售拼车位</a></li>
+<li><a href="/provider/pricing">定价与服务期限</a></li>
+<li><a href="/provider/access">市场准入</a></li>
+<li><a href="/provider/billing">收入与余额</a></li>
+<li><a href="/provider/dashboard">看用量</a></li>
+</ul>
+</li>
+<li><p>Client Market（出租 / 租用在线 Client）</p>
+<ul>
+<li><a href="/client-market/overview">概览</a></li>
+<li><a href="/client-market/host-provider">出租 Client</a></li>
+<li><a href="/client-market/rent-host">租用 Client</a></li>
+</ul>
+</li>
+<li><p>路由公开面</p>
+<ul>
+<li><a href="/router/dashboard">Dashboard</a></li>
+<li><a href="/router/login">邮箱登录</a></li>
+<li><a href="/router/share-access">Share 访问与脱敏</a></li>
+</ul>
+</li>
+<li><p>自部署</p>
+<ul>
+<li><a href="/self-host/overview">概览</a></li>
+<li><a href="/self-host/router-deploy">部署 Router</a></li>
+<li><a href="/self-host/client-onboard">接入 Client</a></li>
+<li><a href="/self-host/dns-tls">域名与 TLS</a></li>
+</ul>
+</li>
+<li><p>参考</p>
+<ul>
+<li><a href="/reference/glossary">术语表</a></li>
+<li><a href="/reference/faq">常见问题</a></li>
+<li><a href="/reference/security">安全与边界</a></li>
+<li><a href="/reference/router-env">Router 环境变量</a></li>
+<li><a href="/reference/retired">已下线功能</a></li>
+<li><a href="/reference/changelog">更新历史</a></li>
+<li><a href="/reference/links">相关链接</a></li>
+</ul>
+</li>
+</ul>
+</nav></aside>
+<main class="content"><article class="markdown-section"><h1>更新历史</h1>
+<p>各组件的详细版本记录见仓库 Releases：</p>
+<ul>
+<li><strong>tokenswitch-client</strong>（Client）：<a href="https://github.com/Xiechengqi/tokenswitch-client/releases">Releases</a></li>
+<li><strong>tokenswitch-router</strong>（Router + 两个市场）：<a href="https://github.com/Xiechengqi/tokenswitch-router/releases">Releases</a></li>
+</ul>
+<p>本页只记录<strong>会改变使用方式</strong>的系统级变更。</p>
+<h2>重大变更</h2>
+<h3>2026-12：Client Market 改为在线 Client 租用</h3>
+<ul>
+<li>Client Market 不再采用 SSH 托管装机模型，不出售主机 root 或 shell</li>
+<li>卖家出租已在线、已验证并支持 <code>exclusiveManagement</code> 的 Client；租户得到隔离工作区</li>
+<li>支持 <code>physicalHostLease</code> 的 Client 可把自己的实体子域交给租户</li>
+<li>供应商外部提现、提现地址和手动收益转入退役；成熟净收益自动进入平台余额</li>
+</ul>
+<p><strong>影响</strong>：旧文档中“Router 用 provision key 登录并安装 Client”的流程不是当前实现。</p>
+<h3>2026-12：项目更名为 TokenSwitch</h3>
+<p>两个仓库与全部运行时标识统一改用 TokenSwitch 名称，<strong>不保留旧名兼容</strong>，需要按新名称重新部署：</p>
+<table>
+<thead>
+<tr>
+<th>旧</th>
+<th>新</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>cc-switch-server</code> 仓库 / 二进制 / systemd unit</td>
+<td><code>tokenswitch-client</code></td>
+</tr>
+<tr>
+<td><code>cc-switch-router</code> 仓库 / 二进制 / systemd unit</td>
+<td><code>tokenswitch-router</code></td>
+</tr>
+<tr>
+<td>环境变量 <code>CC_SWITCH_ROUTER_*</code></td>
+<td><code>TOKENSWITCH_ROUTER_*</code></td>
+</tr>
+<tr>
+<td>环境变量 <code>CC_SWITCH_SERVER_*</code> / <code>CC_SWITCH_*</code></td>
+<td><code>TOKENSWITCH_CLIENT_*</code> / <code>TOKENSWITCH_*</code></td>
+</tr>
+<tr>
+<td>数据目录 <code>$HOME/.cc-switch-router</code></td>
+<td><code>$HOME/.tokenswitch-router</code></td>
+</tr>
+<tr>
+<td>请求头 <code>x-cc-switch-*</code></td>
+<td><code>x-tokenswitch-*</code></td>
+</tr>
+</tbody></table>
+<p><strong>影响</strong>：旧名的 Client 和 Router 不能互通，两端要一起换成新版本。</p>
+<h3>2026-10：付费改走平台钱包</h3>
+<ul>
+<li>每个 Router 用户一个 <strong>USD 平台钱包</strong>，Share Market、Client Market 和所有供应商共用；整数复式账本，USD 是唯一记账货币</li>
+<li>充值：Router Owner 配置的内置加密货币支付渠道（首个为 DujiaoPay，后续加入 Binance Pay），新渠道先灰度、首笔核实到账后才对所有人开放；到账金额 1–1,000 USD，另付维护费（默认 5%，Owner 可在 0–100% 调整）；只有网关认证查单并核对付款回执后才入账</li>
+<li>余额不能提现、不支持自助退款；可以转给同一 Router 上已验证的用户；后续版本改用登录密码确认高风险转账，不再使用交易邮箱验证码</li>
+<li>供应商成熟净收入后来改为自动计入平台余额；外部提现和手动转入均已退役</li>
+<li>新的付费拼车位和付费 Client 按<strong>日历月</strong>计价：报价不冻结，确认后冻结，授权下发 / 工作区开通成功才扣款；付费拼车位默认 12 小时健康服务时长 + 100 万 Token 试用（可按位子调整），付费 Client 试用按上架配置；试用不扣钱；可选自动续费</li>
+<li>月租按服务可用时间结算：可用的时段计入供应商收入，Router 观测到不可用的时段和提前结束剩下的部分退回买家钱包</li>
+<li>余额不足 → 服务暂停，第 5 天提醒，默认第 7 天终止；不透支、不记欠款</li>
+<li>供应商收入只来自已履约的服务：平台服务费默认 10%（上调 7 天后生效、下调立即生效），净收入沉淀 7 天后自动计入供应商平台余额；外部提现已退役</li>
+<li>服务争议：退款回到买家钱包，争议期间冻结相关供应商收入</li>
+<li>USD/CNY 改为每 15 分钟从 api.exchangerate.fun 获取；<code>TOKENSWITCH_ROUTER_MARKET_USD_CNY_RATE</code> 只是还没成功获取过时的回退值，不再能在 Settings 修改</li>
+<li>新增环境变量：<code>TOKENSWITCH_ROUTER_MARKET_PAYMENT_MASTER_KEYS</code> / <code>TOKENSWITCH_ROUTER_MARKET_PAYMENT_MASTER_KEY</code>、<code>TOKENSWITCH_ROUTER_MARKET_SUSPENDED_TERMINATE_DAYS</code></li>
+<li>新页面：<code>/account/wallet/</code>（平台余额）、<code>/account/provider-settings/?tab=income</code>（收入与余额）、<code>/account/provider-settings/</code>（Provider 设置）、<code>/wallet-checkout/</code>（站内付款页）；旧的 <code>/account/billing</code>、<code>/account/payments</code> 不再提供；<code>/account/market-access</code>、<code>/account/market-readiness</code> 自动跳到 Provider 设置</li>
+</ul>
+<p><strong>影响（已按后续实现校正）</strong>：平台钱包成为新付费发布、报价和购买的唯一资金轨道。旧的供应商直收写接口（账单、收款资料、币安自动到账、供应商授信）已退役，旧资金表只读归档；在旧轨道发布的付费挂牌要重新发布。<code>disabled / shadow / enabled</code> 后续被限定为官方充值开放模式，只决定充值是否关闭、仅 Owner 测试或对公众开放，不恢复旧轨道，也不是不可逆的资金模式切换。按天计价只为已有挂牌和合同保留。</p>
+<h3>交易模型：从 token 计量改为拼车位</h3>
+<ul>
+<li>独立 Token Market 服务完全下线，<code>/v1/markets*</code>、<code>/v1/market/*</code>、<code>/_market/proxy/*</code> 统一返回 <strong><code>410 Gone</code></strong></li>
+<li>旧表经 migration 19 归档校验、migration 21 二次校验后<strong>物理删除</strong>，只留一份不含身份信息的聚合 retirement receipt</li>
+<li>替代：Router 内建 Share Market，按<strong>拼车位</strong>售卖，每位一个每日 USD 价格（2026-10 起新挂牌改为每月价格）</li>
+</ul>
+<p><strong>影响</strong>：市场签发的 <code>sk-...</code> key 全部失效。改用 Router 用户 API Token（<code>/account/api-keys</code>，scope <code>share:invoke</code>）。</p>
+<h3>账务：从抽成 + 提现改为线下结算</h3>
+<blockquote>
+<p>已被上面的「2026-10：付费改走平台钱包」取代，以下是当时的变更记录。</p>
+</blockquote>
+<ul>
+<li>移除 10% + 5% 平台抽成、Gate.io 自动提现和 <code>ledger</code> 五个余额字段</li>
+<li>替代：按「买家 × 供应商」聚合的 <strong>USD 赊账账户</strong>，Share Market 与 Client Market 共用一本</li>
+<li>平台不经手资金：买家线下付款并声明，供应商确认到账</li>
+<li>前 12 小时<strong>健康服务时长</strong>免费；只对 Router 观测到健康的时间段计费</li>
+<li>默认汇率 1 USD : 7 CNY，开票时冻结进发票；<strong>CNY 不参与记账</strong></li>
+</ul>
+<p><strong>影响</strong>（当时）：不再有充值和余额。租用前请确认自己接受线下结算。</p>
+<h3>客户端：从 Tauri 桌面应用改为 Rust 单二进制</h3>
+<ul>
+<li>Tauri 桌面应用不再是客户端角色，仅保留为 <strong>Provider 预设的审计基线</strong></li>
+<li>替代：<code>tokenswitch-client</code> —— 无桌面依赖，单二进制 + 内嵌 Web 管理界面，默认 <code>:15721</code></li>
+<li>新增：Server-native OAuth、Share / Client 隧道、多租户 Share、远程用量同步</li>
+</ul>
+<p><strong>影响</strong>：不再提供 Claude Code 热切换，改 provider 后需重启 CLI。</p>
+<h3>Share Contract v2</h3>
+<p>只保留四个字段：<code>freeAccess</code>、<code>userGrants</code>、<code>tokenLimit</code> / <code>parallelLimit</code>。</p>
+<p>以下 v1 字段<strong>出现即拒绝</strong>（camelCase 与 snake_case 双向 fail-closed）：</p>
+<pre><code class="language-text">acl · forSale · officialPricePercent · forSaleOfficialPricePercentByApp
+sharedWithEmails · marketAccessMode · accessByApp · appSettings
+</code></pre>
+<p>旧数据只在<strong>持久化迁移边界</strong>识别一次（Client 加载旧 <code>shares.json</code>、Router migration 20），不是运行时兼容层。迁移时旧 <code>forSale=Free</code> → 公开免费，旧 <code>forSale=Yes</code> <strong>一律收窄为私有</strong>。</p>
+<p><strong>影响</strong>：任何直接构造 Share 配置的脚本都需要改写。</p>
+<h3><code>freeAccess</code> 与市场挂售严格互斥</h3>
+<p>由业务事务 + 数据库触发器<strong>双向</strong>强制。候选列表过滤掉免费 Share；一个尚未生效的「改为免费」控制面编辑也会挡住创建或重开挂售。</p>
+<h3>服务期限的语义收紧</h3>
+<ul>
+<li>从<strong>授权首次在 Client 上生效</strong>的那一刻起算：Router 下发相对期限，Client 写入绝对到期时间，Router 核对后冻结进 Subscription</li>
+<li>授权下发前的等待<strong>不消耗</strong>期限，计费暂停<strong>不延长</strong>，到期<strong>不恢复</strong>服务</li>
+<li>付费定期位到期立即终结计费合同并走安全吊销流程</li>
+<li><strong>吊销失败时该位不会提前回到可售状态</strong></li>
+</ul>
+<p>（2026-10 起新的付费位按日历月续、没有固定期限，固定期限只剩免费位使用。）</p>
+<h3>请求体上限改为三档协商</h3>
+<p>普通 10 MB / 媒体 32 MB / 图片 48 MB（旧值：2 MiB / 32 MiB / 48 MiB）。Router 在每个请求上声明上限，Client 取 <code>min(本地, 声明)</code>。新版 Client 本地默认已是范围上限。</p>
+<p>超限在占用 Share 并发<strong>之前</strong>返回 413。</p>
+<h3>Router 不再管理 Client 进程生命周期</h3>
+<p><code>install-client.sh</code> 安装的 systemd unit 是 <code>Restart=no</code> 且不 enable；OpenRC 不配 respawn；无 service manager 时只跑 <code>nohup</code>。</p>
+<p>首次开通之后 Router 只记录状态、发心跳与告警。<strong>Client 进程存活归 Client 所有者。</strong></p>
+<h3>用量口径</h3>
+<p>Client 侧用量只统计 <strong>Token / 状态 / 延迟</strong>，不计算成本或 USD 金额，也不保存市场用户、价格或账本。金额只在 Router 侧（现在是平台钱包）。</p>
+<h3>显式绑定，不做故障转移</h3>
+<p>Managed OAuth Provider Bundle 必须显式绑定账号。请求<strong>不</strong>按占用、quota、cooldown、并发或错误切换账号；首个 401 只在原账号强刷一次并重放。</p>
+<h2>兼容性</h2>
+<table>
+<thead>
+<tr>
+<th>面</th>
+<th>策略</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>数据库</td>
+<td>Router 版本间自动迁移（libSQL / Turso 同样适用）</td>
+</tr>
+<tr>
+<td>Client 存储</td>
+<td>启动时按持久化迁移边界一次性升级，失败则启动失败</td>
+</tr>
+<tr>
+<td>反代协议</td>
+<td>Anthropic / OpenAI / Gemini 兼容协议保持稳定</td>
+</tr>
+<tr>
+<td>v1 Share 字段</td>
+<td>不兼容，fail-closed</td>
+</tr>
+<tr>
+<td>旧 Market 端点</td>
+<td>不兼容，<code>410 Gone</code></td>
+</tr>
+<tr>
+<td>供应商直收写接口（账单、收款资料、币安自动到账、供应商授信）</td>
+<td>已退役；新付费商品只使用平台钱包，旧资金表只读归档</td>
+</tr>
+<tr>
+<td>官方充值模式 <code>disabled / shadow / enabled</code></td>
+<td>只控制充值入口开放范围，不决定新订单资金轨道，也不阻止已有余额流转</td>
+</tr>
+</tbody></table>
+<h2>文档站本身</h2>
+<p>文档更新走 GitHub commits，每页底部「编辑此页」可看该页历史。</p>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="/reference/retired">已下线功能</a> —— 每一项的完整前后对照</li>
+<li><a href="/reference/links">相关链接</a></li>
+</ul>
+</article></main></div>
+    <script>
+      /* Every route is also a real directory index on GitHub Pages (see
+         `tools/build-docs-site.mjs`), so history mode answers 200 instead of the
+         404.html fallback — a crawler that gets a 404 status will not index the
+         page no matter what the body says. */
+      const SITE_ORIGIN = 'https://docs.tokenswitch.org';
+
+      /* This site used hash routing until it moved to history mode. Old links
+         live on in READMEs, chat logs, bookmarks and search results, and
+         docsify does not translate them, so `/#/intro/architecture` would
+         silently land on the cover page. Rewrite before docsify boots. */
+      if (window.location.hash.startsWith('#/')) {
+        const target = window.location.hash.slice(1);
+        window.history.replaceState(null, '', target === '/' ? '/' : target);
+      }
+
+      /* GitHub Pages 301s every extensionless deep link to its trailing-slash
+         directory index. docsify reads a trailing slash as "load README.md in
+         this directory", so deep links used to boot straight into its 404 page
+         even though the prerendered content was right there. Strip the slash
+         back off before docsify boots; canonical URLs keep the trailing slash,
+         so this only changes which markdown docsify fetches, not the address
+         a crawler indexes. */
+      if (
+        window.location.pathname !== '/' &&
+        window.location.pathname.endsWith('/') &&
+        !window.location.hash.startsWith('#/')
+      ) {
+        window.history.replaceState(
+          null,
+          '',
+          window.location.pathname.replace(/\/+$/, '') + window.location.search,
+        );
+      }
+
+      function canonicalUrl() {
+        const path = window.location.pathname.replace(/index\.html$/, '');
+        return SITE_ORIGIN + (path.endsWith('/') ? path : `${path}/`);
+      }
+
+      /** Keep <link rel=canonical>/og:url in step with the client-side route. */
+      const canonicalPlugin = (hook) => {
+        hook.doneEach(() => {
+          const href = canonicalUrl();
+          const link =
+            document.querySelector('link[rel="canonical"]') ||
+            document.head.appendChild(
+              Object.assign(document.createElement('link'), {
+                rel: 'canonical',
+              }),
+            );
+          link.href = href;
+
+          const ogUrl = document.querySelector('meta[property="og:url"]');
+          if (ogUrl) ogUrl.setAttribute('content', href);
+
+          const ogTitle = document.querySelector('meta[property="og:title"]');
+          if (ogTitle) ogTitle.setAttribute('content', document.title);
+
+          /* Retired stubs are reachable so old links survive, but they are
+             dead ends — keep them out of the index. */
+          const section = document.querySelector('.markdown-section');
+          const retired = !!section && section.textContent.includes('本页已下线');
+          let robots = document.querySelector('meta[name="robots"]');
+          if (retired && !robots) {
+            robots = document.head.appendChild(
+              Object.assign(document.createElement('meta'), { name: 'robots' }),
+            );
+          }
+          if (robots) {
+            robots.setAttribute(
+              'content',
+              retired ? 'noindex,follow' : 'index,follow',
+            );
+          }
+
+          const first = document.querySelector('#main > p, .markdown-section > p');
+          const summary = first && first.textContent.trim().slice(0, 160);
+          if (summary) {
+            for (const sel of [
+              'meta[name="description"]',
+              'meta[property="og:description"]',
+            ]) {
+              const el = document.querySelector(sel);
+              if (el) el.setAttribute('content', summary);
+            }
+          }
+        });
+      };
+
+      window.$docsify = {
+        name: 'TokenSwitch',
+        nameLink: '/',
+        repo: 'Xiechengqi/tokenswitch-docsify',
+        routerMode: 'history',
+        basePath: '/',
+        auto2top: true,
+        coverpage: true,
+        loadSidebar: true,
+        loadNavbar: true,
+        maxLevel: 4,
+        subMaxLevel: 2,
+        search: {
+          noData: '没有结果',
+          placeholder: '搜索',
+          paths: 'auto',
+          depth: 6,
+        },
+        plugins: [canonicalPlugin],
+      };
+    </script>
+    <script src="/vendor/docsify/docsify.min.js"></script>
+    <script src="/vendor/docsify/search.min.js"></script>
+    <script src="/vendor/prism/prism-bash.min.js"></script>
+    <script src="/vendor/prism/prism-toml.min.js"></script>
+    <script src="/vendor/prism/prism-rust.min.js"></script>
+    <script src="/vendor/prism/prism-json.min.js"></script>
+    <script src="/vendor/prism/prism-ini.min.js"></script>
+  </body>
+</html>
