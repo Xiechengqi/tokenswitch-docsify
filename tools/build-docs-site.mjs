@@ -25,6 +25,9 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
+/* Vendored so the Pages deploy workflow needs no `npm install` step
+ * (marked v17, MIT — see tools/vendor/marked.LICENSE.md). */
+import { marked } from './vendor/marked.esm.js';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -80,11 +83,118 @@ for (const file of walk(DOCS)) {
 }
 routes.sort((a, b) => a.route.localeCompare(b.route));
 
-for (const { route } of routes) {
+/* --- Static prerender -------------------------------------------------------
+ * docsify is client-rendered, which makes every route a blank page to any
+ * agent that does not execute JavaScript — and most do not. Since the build
+ * already writes a real directory index per route, render the markdown into
+ * that shell at build time: agents and crawlers get full content in the
+ * initial HTML, and humans still get docsify (it re-renders the same markdown
+ * over the prerendered markup once it boots). */
+
+function stripMarkdownComments(md) {
+  return md.replace(/<!--[\s\S]*?-->/g, '');
+}
+
+function firstHeading(md) {
+  const m = md.match(/^#\s+(.+)$/m);
+  return m ? m[1].replace(/[`*_\[\]()#]/g, '').trim() : null;
+}
+
+function firstParagraphText(md) {
+  const lines = md.split('\n');
+  for (const line of lines) {
+    const t = line.trim();
+    if (!t || t.startsWith('#') || t.startsWith('|') || t.startsWith('-') ||
+        t.startsWith('```') || t.startsWith('!') || t.startsWith('>') ||
+        t.startsWith('<!--') || /^\[.*\]\(/.test(t)) continue;
+    return t
+      .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/[`*_]/g, '')
+      .trim();
+  }
+  return null;
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function renderMarkdown(md) {
+  /* Media is referenced relative to the site root in the source; inside
+   * nested route directories the bare `_media/...` would resolve against the
+   * route, so root-anchor it before rendering. */
+  const normalized = stripMarkdownComments(md)
+    .replace(/\]\(_media\//g, '](/_media/')
+    .replace(/src="_media\//g, 'src="/_media/');
+  return marked.parse(normalized, { gfm: true });
+}
+
+const sidebarHtml = renderMarkdown(readFileSync(join(DOCS, '_sidebar.md'), 'utf8'));
+
+function pageShell({ route, file }) {
+  const md = readFileSync(file, 'utf8');
+  const contentHtml = renderMarkdown(md);
+  const h1 = firstHeading(stripMarkdownComments(md));
+  const para = firstParagraphText(stripMarkdownComments(md));
+  const title = h1 ? `${h1} — TokenSwitch 文档` : 'TokenSwitch 文档';
+  const description = (para ?? 'TokenSwitch 文档').slice(0, 160);
+  const canonical = `${ORIGIN}${route === '/' ? '/' : `${route}/`}`;
+  const retired = md.includes(RETIRED_MARKER);
+
+  let html = shell;
+  html = html.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(title)}</title>`);
+  /* The shell formats these meta tags multi-line (one attribute per line),
+   * so match attribute order-insensitively across newlines. */
+  html = html.replace(
+    /(<meta\s+name="description"\s+content=")[^"]*("[\s\S]*?\/>)/,
+    `$1${escapeHtml(description)}$2`,
+  );
+  html = html.replace(
+    /<link rel="canonical" href="[^"]*" \/>/,
+    `<link rel="canonical" href="${canonical}" />`,
+  );
+  html = html.replace(
+    /(<meta property="og:title" content=")[^"]*(" \/>)/,
+    `$1${escapeHtml(title)}$2`,
+  );
+  html = html.replace(
+    /(<meta property="og:url" content=")[^"]*(" \/>)/,
+    `$1${canonical}$2`,
+  );
+  html = html.replace(
+    /(<meta\s+property="og:description"\s+content=")[^"]*("[\s\S]*?\/>)/,
+    `$1${escapeHtml(description)}$2`,
+  );
+  /* The raw markdown source is served by Pages at the same path plus .md —
+   * advertise it so agents can pick the format they parse best. */
+  const mdSource = route === '/' ? '/README.md' : `${route}.md`;
+  html = html.replace(
+    '</head>',
+    `  <link rel="alternate" type="text/markdown" href="${mdSource}" />\n</head>`,
+  );
+  if (retired) {
+    html = html.replace('</head>', '  <meta name="robots" content="noindex" />\n</head>');
+  }
+
+  /* Mimic docsify's rendered structure closely enough that vue.css already
+   * applies before boot; docsify replaces all of it once it loads. The nav
+   * duplicate is deliberate: plain HTML links are how an agent that never
+   * executes JavaScript reaches every other page. */
+  const prerendered = [
+    `<aside class="sidebar"><nav class="sidebar-nav">${sidebarHtml}</nav></aside>`,
+    `<main class="content"><article class="markdown-section">${contentHtml}</article></main>`,
+  ].join('\n');
+  html = html.replace('<div id="app"></div>', `<div id="app">${prerendered}</div>`);
+  return html;
+}
+
+writeFileSync(join(OUT, 'index.html'), pageShell(routes[0]));
+for (const { route, file } of routes) {
   if (route === '/') continue;
   const dir = join(OUT, route.slice(1));
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, 'index.html'), shell);
+  writeFileSync(join(dir, 'index.html'), pageShell({ route, file }));
 }
 
 /* Retired stubs still get a directory index — old links must not break — but
@@ -112,6 +222,33 @@ writeFileSync(
 
 /* No Disallow for *.md: docsify fetches those over XHR, and a crawler that is
  * told to skip them renders a blank page. */
+/* llms.txt for the docs site: agents disproportionately read docs pages, and
+ * the file is the index they check first. Non-retired pages only. */
+const llmsLines = [
+  '# TokenSwitch 文档',
+  '',
+  '> TokenSwitch 是开源的 Claude Code / Codex / Gemini token 共享网络。tokenswitch-client 跑在 Provider 自己的 Linux 机器上并持有凭证；tokenswitch-router 在各区域终止子域名、验签、计量并承载 Share Market 与 Client Market。',
+  '',
+  '## Pages',
+  '',
+];
+for (const { route, file } of routes) {
+  const md = readFileSync(file, 'utf8');
+  if (md.includes(RETIRED_MARKER)) continue;
+  const h1 = firstHeading(stripMarkdownComments(md)) ?? route;
+  const loc = `${ORIGIN}${route === '/' ? '/' : `${route}/`}`;
+  llmsLines.push(`- [${h1}](${loc})`);
+}
+llmsLines.push(
+  '',
+  '## Notes',
+  '',
+  '- 每个页面的原始 markdown 可在相同路径加 .md 后缀获取（如 /intro/architecture.md）。',
+  '- 官网与机器可读文件: https://tokenswitch.org/llms.txt',
+  '',
+);
+writeFileSync(join(OUT, 'llms.txt'), llmsLines.join('\n'));
+
 writeFileSync(
   join(OUT, 'robots.txt'),
   `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`,
