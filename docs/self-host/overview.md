@@ -23,7 +23,7 @@ wildcard DNS 是硬要求：每个 Share 和每个 Client 都占一个子域名�
 5. 验证             ──►  建 Share，打通一次真实请求
 ```
 
-要开通按量市场，另按[接收规则与官验](/token-market/admission)检查专用子域名、版本、销售许可和钱包。站点升级不会自动开放接单。
+要开通按量市场，另按[接收规则与核验](/token-market/admission)检查专用子域名、版本、销售许可和钱包。站点升级不会自动开放接单。
 
 ## Router 是什么
 
@@ -68,7 +68,7 @@ Turso 模式**不启用 offline writes**：Turso 不可达时写操作返回 `50
 部署完成后，可从以下入口管理本站。
 
 - `/settings` —— 受管环境变量，按 7 个配置域组织（General & Display、Connectivity、Data & Lifecycle、Identity & Security、Notifications、Observability、Marketplace）。Marketplace 里另有「平台钱包」面板，财务配置只有 Router Owner 能改
-- `/token-market/?view=manage` 由 Router Owner 管理接收规则、官验、定价、订单审计和风控
+- `/token-market/?view=manage` 由 Router Owner 管理接收规则、自定义来源、定价、订单审计和风控
 - `/operations` —— 版本与服务操作、Router 日志、通知投递历史、管理员审计
 
 `.env` 是配置的唯一权威来源，**启动时会覆盖进程中预先存在的同名变量**。全部字段都能通过 Web 改。Secret 只返回「是否已配置」，API 从不返回明文。

@@ -13,7 +13,7 @@
   - [API Key 与调用方式](/token-market/api)
   - [计费与争议](/token-market/billing)
   - [挂售 Share 与接单时段](/token-market/selling)
-  - [接收规则与官验](/token-market/admission)
+  - [接收规则与核验](/token-market/admission)
 
 - Share Market（租拼车位）
 

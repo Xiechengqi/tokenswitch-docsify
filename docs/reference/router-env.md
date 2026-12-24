@@ -197,7 +197,7 @@ Client 审计日志落在 Router 自有的 JSONL/gzip 文件里，**不进业务
 
 市场专用 Key 的加密主密钥默认在 Router 数据目录的 `token-market-master-key`，也可配置 `TOKENSWITCH_ROUTER_TOKEN_MARKET_MASTER_KEY` 或多版本 `TOKENSWITCH_ROUTER_TOKEN_MARKET_MASTER_KEYS`。与数据库分开备份，务必保留所有仍被引用的密钥版本。已有密文时缺少所需密钥会影响启动和恢复。
 
-[接收规则与官验](/token-market/admission)、折扣和开关由站点 Owner 在「Token 市场 → 管理」配置。调度的可选进程变量如下，使用完整名称。
+[接收规则与核验](/token-market/admission)、折扣和开关由站点 Owner 在「Token 市场 → 管理」配置。调度的可选进程变量如下，使用完整名称。
 
 | 变量 | 缺省 | 用途 |
 | --- | --- | --- |

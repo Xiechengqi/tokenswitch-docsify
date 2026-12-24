@@ -10,7 +10,7 @@ TokenSwitch 让你按量使用模型、租用固定的 Share 拼车位，或把�
 | 想长期用同一个 Share | [Share Market 租拼车位](/share-market/quickstart) | 免费位或付费月租，用 Router 用户 API Token 调用 |
 | 有自己的账号，需要在线工作区和网络出口 | [Client Market 租用](/client-market/overview) | 按租约使用独立的 Client 工作区，宿主机由卖家控制 |
 | 有订阅额度想分享 | [创建 Share](/provider/quickstart) | 私有授权、公开免费、[按时段挂售](/token-market/selling)或[挂售拼车位](/provider/listing) |
-| 运营一个站点 | [自部署 Router](/self-host/overview) | 配置区域、钱包和[接收规则与官验](/token-market/admission) |
+| 运营一个站点 | [自部署 Router](/self-host/overview) | 配置区域、钱包和[接收规则与核验](/token-market/admission) |
 
 ## 谁处理请求
 

@@ -15,7 +15,7 @@ TokenSwitch 由 Client 和 Router 组成。买家可按模型用量付费、租 
 | 入口 | 路径 |
 | --- | --- |
 | 架构与概念 | `docs/intro/` |
-| 按量调用、挂售、准入与官验 | `docs/token-market/` |
+| 按量调用、挂售、准入与核验 | `docs/token-market/` |
 | 租 Share 拼车位 | `docs/share-market/` |
 | 想出 token | `docs/provider/` |
 | 出借或租用在线 Client | `docs/client-market/` |

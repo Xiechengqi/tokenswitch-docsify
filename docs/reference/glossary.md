@@ -89,7 +89,7 @@ Router 内建的拼车市场。Share Owner 挂售拼车位，买家租用。
 
 ### Token Market（按量市场）
 
-Router 按模型和来源报价，按 API 分配订单。卖家只在挂售页选择范围和期限。官验表明本站 Owner 逐张核对了指定模型和 API 的来源。见[接收规则](/token-market/admission)。
+Router 按模型和来源报价，按 API 分配订单。卖家只在挂售页选择范围和期限。核验表明本站 Owner 逐张核对了指定模型和 API 的来源。见[接收规则](/token-market/admission)。
 
 ### Token 与调用凭据
 
