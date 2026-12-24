@@ -30,4 +30,4 @@ Client 租户按月使用卖家的在线 Client 和出口 IP。租户可以配�
 
 ## Router Owner
 
-Router Owner 部署 `tokenswitch-router`，配置域名、支付渠道、钱包政策和市场参数，并管理[供给准入与官验](/token-market/admission)。Router Owner 能看到必要的运营和审计信息，但看不到 Client 本地加密保存的上游凭据明文。
+Router Owner 部署 `tokenswitch-router`，配置域名、支付渠道、钱包政策和市场参数，并管理[接收规则与官验](/token-market/admission)。Router Owner 能看到必要的运营和审计信息，但看不到 Client 本地加密保存的上游凭据明文。

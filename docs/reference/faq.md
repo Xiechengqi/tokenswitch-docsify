@@ -4,7 +4,7 @@
 
 ### 我是买家，需要装什么吗？
 
-不需要安装 Client。按量调用可以[在模型广场付费体验](/token-market/quickstart)，或用专用 Key 接入 Responses。长期使用同一个 Share 可[租拼车位](/share-market/quickstart)。
+不需要安装 Client。按量调用可以[在模型广场付费体验](/token-market/quickstart)，或用专用 Key 调用已开放的 API。长期使用同一个 Share 可[租拼车位](/share-market/quickstart)。
 
 ### 各区域有什么区别？
 
@@ -35,9 +35,9 @@
 
 模型可能来自多个供应商。页面按来源分别报价。网页体验固定所选报价，Key 可限制来源和最高价格倍率。选择「全部」也包含以后新增的官验来源。官验由本站人工核对，标志可展开查看。
 
-### 已给市场邮箱授权，为什么还没开始卖？
+### 为什么 Share 不能直接添加市场邮箱？
 
-标准组合未开放时会等待市场接收，自定义来源需本站逐张核验。已接收后还要检查时段、授权期限、在线状态、健康、额度和并发。卖家见[挂售排查](/token-market/selling)，站点 Owner 见[供给准入](/token-market/admission)。
+市场身份由「Token 市场 → 挂售」统一维护。先确认有匹配的商品、API 和模型策略，再由卖家选择范围、额度和时段。普通授权编辑器只读。见[挂售排查](/token-market/selling)和[站点接收规则](/token-market/admission)。
 
 ### 只发一句话也要收 $0.10 吗？
 

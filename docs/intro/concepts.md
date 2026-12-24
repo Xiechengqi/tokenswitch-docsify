@@ -50,9 +50,9 @@ Router 需要修改 Client 上的 Share 状态时（例如租用成功后新增�
 
 ## Token Market（按量交易）
 
-买家选模型和来源，使用网页体验或专用 Key 按实际用量付费。卖家给 `token@<Router 规范域名>` 的授权是 `userGrants` 中的特殊角色，允许本站签名订单共用一份额度和并发。它不提供普通用户登录或直接调用权限。
+买家选模型、来源和 API，使用网页体验或专用 Key 按实际用量付费。只有卖家主动挂售且 Client 确认后才能接单。同一 Share 的已选组合共用额度和并发。
 
-标准来源按「模型 ID × 来源」接收。自定义 Responses 需要站点 Owner 逐张核验并定价。授权、[准入](/token-market/admission)与[当前能否接单](/token-market/selling)分别检查。
+站点按模型、来源、API 和模型策略设置[接收规则](/token-market/admission)。自定义来源需要站点 Owner 逐张核验并定价。卖家可在[挂售](/token-market/selling)中确认当前可售范围。
 
 ## Listing（挂售）与拼车位（Seat）
 

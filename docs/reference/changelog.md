@@ -9,11 +9,11 @@
 
 ## 重大变更
 
-### 2026-12 站内 Token Market 与供给准入
+### 2026-12 站内 Token Market 与多 API 挂售
 
 - 各站可按模型和来源开放[按量交易](/token-market/quickstart)，网页体验与[专用 Key](/token-market/api)共用本站钱包。旧独立服务及原 Key 仍然停用。
-- 卖家可[先授权后等待接收](/token-market/selling)，也可按时段出售闲置容量。
-- Router Owner 可在[供给准入](/token-market/admission)开放标准组合，或逐张核验自定义来源。升级前需核对旧混合来源，先更新 Router 再更新 Client。
+- 卖家在[挂售](/token-market/selling)中选择 API、模型和接单时段。普通授权表的市场身份只读。
+- Router Owner 在[管理设置](/token-market/admission)配置供应商、模型策略和价格，并可定向核验自定义来源。先升级 Router 再升级 Client。
 
 ### 2026-12：Client Market 改为在线 Client 租用
 

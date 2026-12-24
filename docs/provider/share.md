@@ -46,7 +46,7 @@ https://<子域名>.jptokenswitch.cc
 
 ## Token 市场授权可由卖家修改
 
-在同一张授权表添加绑定站点的 `token@<Router 规范域名>`，识别为 `role=token_market` 后设置额度、并发和期限。该角色只接受 Router 签名的市场订单。尚未开放相应模型时也可先授权。首次在本地添加默认全天，需限制时段请从 Router 同步设置。详见[挂售与接单时段](/token-market/selling)。
+在绑定 Router 的「Token 市场 → 挂售」操作。普通授权表中的市场角色只读，可通过链接直接管理该 Share 的 API、模型、额度、时段和下架。详见[挂售指南](/token-market/selling)。
 
 ## 拼车市场托管的授权是只读的
 

@@ -1,4 +1,4 @@
-# Token Market 的 API Key 与 Responses
+# Token Market 的 API Key 与调用方式
 
 从同一个 Router 的「Token 市场 → API Key」复制地址和专用 Key。按量调用使用 本站专用域名，例如 `https://token.example.org/v1`。普通 Share 和 Model Hub 用的 Router 用户 API Token 不具有市场扣款权限。
 
@@ -28,7 +28,7 @@ curl -fsS "$MARKET_BASE/models" \
   -H "Authorization: Bearer $TOKEN_MARKET_KEY"
 ```
 
-返回的模型受 Key 范围和限价约束。Router 主站的 `GET /v1/token-market/models` 供匿名浏览报价，不能代替上面的 Key 检查。看到模型后仍需有空闲供给才能下单。
+返回的模型受 Key 范围和限价约束。`data[].apis` 列出每个模型可调用的入口。Router 主站的 `GET /v1/token-market/models` 提供公开报价。看到模型后仍需有对应 API 的空闲供给才能下单。
 
 ## 发送付费请求
 
@@ -45,7 +45,18 @@ curl -iN "$MARKET_BASE/responses" \
   --data-binary "$body"
 ```
 
-当前提供标准服务档的 HTTP Responses 文本请求，可流式或非流式。请求体上限 2 MiB。多轮对话请带完整历史。调用方可自行执行函数等本地工具。联网搜索、图片生成等托管工具会被移除，见响应头 `X-TokenSwitch-Removed-Tools`。不支持图片、文件、`previous_response_id`、后台任务、存储或 Chat Completions。
+上例使用 Responses。程序也可使用下列 API。先在模型广场切到对应 API，核对来源和当前可用池，再从模型详情复制示例。下表中的 `M` 换成目录中的精确模型 ID。路径从市场域名根部开始。
+
+| `apis` 值 | POST 路径 | 最小文本请求示例 |
+| --- | --- | --- |
+| `responses` | `/v1/responses` | `{"model":"M","input":"Hello"}` |
+| `chat` | `/v1/chat/completions` | `{"model":"M","messages":[{"role":"user","content":"Hello"}]}` |
+| `messages` | `/v1/messages` | `{"model":"M","max_tokens":128,"messages":[{"role":"user","content":"Hello"}]}` |
+| `gemini` | `/v1beta/models/M:generateContent` | `{"contents":[{"role":"user","parts":[{"text":"Hello"}]}]}` |
+
+使用市场专用 Key。一次只传一种认证头，可用 `Authorization: Bearer …`、`x-api-key` 或 `x-goog-api-key`。禁止在 URL 中传入 Key。前三种流式调用使用 `"stream":true`，Gemini 使用 `/v1beta/models/M:streamGenerateContent?alt=sse`。交易入口按原 API 调度，Router 不做协议转换。
+
+只开放标准档文本和调用方执行的本地函数工具。请求体上限 2 MiB。多轮对话请带完整历史。不要携带图片、文件、托管工具、会话引用、存储或后台任务。Responses 可能移除托管工具并返回 `X-TokenSwitch-Removed-Tools`，其他不支持的参数可能直接被拒绝。
 
 ## 超时、查单和停止
 

@@ -1,6 +1,6 @@
 # 准入策略
 
-本页说明租用前的买家审批。按量市场由本站 Owner 管理[供给准入](/token-market/admission)，卖家通过[市场授权](/token-market/selling)决定是否参与。
+本页说明租用前的买家审批。按量市场由本站 Owner 管理[接收规则](/token-market/admission)，卖家通过[市场授权](/token-market/selling)决定是否参与。
 
 决定谁能租你的东西。Share Market 和 Client Market **共用同一套机制**。
 

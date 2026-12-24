@@ -9,9 +9,11 @@
 | 长期使用同一个 Share，需要固定额度或并发 | [Share 市场 → 选购](/share-market/quickstart) | Router 用户 API Token |
 | 出售自己的闲置额度 | [Token 市场 → 挂售](/token-market/selling) | Share 所有者登录操作 |
 
-## 1. 在同一个站点选模型和来源
+## 1. 在同一个站点选 API、模型和来源
 
 从[区域列表](https://tokenswitch.org/zh/network/)进入你信任的 Router，打开 `/token-market/`。可先匿名浏览「模型广场」。各站独立决定是否接单、接受哪些供应商和模型、收取多少费用。**账号、余额和 Key 按站点分开**，先看供给再充值。
+
+同一来源和模型显示在一张卡片上。按 API 筛选或在详情中切换入口，核对可用数量后再体验。不同入口可能共用账号池，数量不能相加。
 
 同名模型可能有多个报价。先按供应商筛选，再看模型、价格和可用率。例如同一模型来自 OpenAI OAuth 和 OpenAI API Key 时，它们是两个来源。点开卡片可以看详细价格和用量估算。
 
@@ -31,7 +33,7 @@
 
 进入「我的用量 → 消费记录」查看网页体验或某把 Key 的订单。可按订单核对来源、用量、实扣和状态。遇到断线先查原订单，避免重复付费。
 
-- 要接入程序，继续看 [API Key 与 Responses](/token-market/api)。
+- 要接入程序，继续看 [API Key 与调用方式](/token-market/api)。
 - 要核对费用、停止或申诉，见 [计费与争议](/token-market/billing)。
-- 找不到模型时先检查站点、筛选条件和开放状态。自部署站点见 [供给准入与官验](/token-market/admission)。
+- 找不到模型时先检查站点、筛选条件和开放状态。自部署站点见 [接收规则与官验](/token-market/admission)。
 - 以前用过独立市场的 `sk-…` 时，需要在本站重新创建专用 Key。见 [已下线功能](/reference/retired)。

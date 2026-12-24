@@ -61,7 +61,7 @@ Client 侧验签使用非对称新鲜度窗口：最多接受 30 秒前签发、
 
 在专用主机 `token.<Router 规范域名>` 调用 Responses，或在模型广场发起网页付费体验。Router 校验范围、价格和预算，选择有市场授权的 Share，签发执行许可。Client 通过现有隧道接单，在请求发往上游前复核绑定、模型、权限和并发。买家的市场 Key 留在 Router 侧。
 
-卖家可限制接单时段，Owner 可开放标准组合或逐张核验自定义来源。见[供给准入](/token-market/admission)和[计费规则](/token-market/billing)。
+卖家可限制接单时段，Owner 可开放标准组合或逐张核验自定义来源。见[接收规则](/token-market/admission)和[计费规则](/token-market/billing)。
 
 ## Share Market
 
