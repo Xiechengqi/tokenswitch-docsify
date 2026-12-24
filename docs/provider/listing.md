@@ -1,11 +1,11 @@
 # 挂到 Share Market
 
-把一个 Share 挂牌出租，卖拼车位。
+把一个 Share 挂牌出租，卖拼车位。只想出售某个时段的用量可选[Token Market](/token-market/selling)。
 
 ## 前提
 
 - Share 当前是 **active** 状态
-- Share **尚未挂售**
+- Share **尚未挂售**，已移除 Token 市场授权并完成同步
 - Share **没有开 `freeAccess`**（公开免费和挂市场互斥）
 
 要开**付费位**，只需要具备有效供应商身份。收入沉淀后自动进入平台余额，不再需要外部提现地址。见 [收入与余额](/provider/billing)。

@@ -3,11 +3,17 @@
 各组件的详细版本记录见仓库 Releases：
 
 - **tokenswitch-client**（Client）：[Releases](https://github.com/Xiechengqi/tokenswitch-client/releases)
-- **tokenswitch-router**（Router + 两个市场）：[Releases](https://github.com/Xiechengqi/tokenswitch-router/releases)
+- **tokenswitch-router**（Router 与内建市场）：[Releases](https://github.com/Xiechengqi/tokenswitch-router/releases)
 
 本页只记录**会改变使用方式**的系统级变更。
 
 ## 重大变更
+
+### 2026-12 站内 Token Market 与供给准入
+
+- 各站可按模型和来源开放[按量交易](/token-market/quickstart)，网页体验与[专用 Key](/token-market/api)共用本站钱包。旧独立服务及原 Key 仍然停用。
+- 卖家可[先授权后等待接收](/token-market/selling)，也可按时段出售闲置容量。
+- Router Owner 可在[供给准入](/token-market/admission)开放标准组合，或逐张核验自定义来源。升级前需核对旧混合来源，先更新 Router 再更新 Client。
 
 ### 2026-12：Client Market 改为在线 Client 租用
 
@@ -52,11 +58,11 @@
 
 ### 交易模型：从 token 计量改为拼车位
 
-- 独立 Token Market 服务完全下线，`/v1/markets*`、`/v1/market/*`、`/_market/proxy/*` 统一返回 **`410 Gone`**
+- 独立 Token Market 服务完全下线，旧注册和代理路径（例如 `/v1/markets`、`/v1/market/shares`、`/_market/proxy/*`）返回 **`410 Gone`**
 - 旧表经 migration 19 归档校验、migration 21 二次校验后**物理删除**，只留一份不含身份信息的聚合 retirement receipt
 - 替代：Router 内建 Share Market，按**拼车位**售卖，每位一个每日 USD 价格（2026-10 起新挂牌改为每月价格）
 
-**影响**：市场签发的 `sk-...` key 全部失效。改用 Router 用户 API Token（`/account/api-keys`，scope `share:invoke`）。
+独立市场签发的 `sk-...` Key 全部失效。直连 Share 使用 Router 用户 API Token（`share:invoke`）。后来新增的[按量市场](/token-market/api)使用专用 Key。
 
 ### 账务：从抽成 + 提现改为线下结算
 

@@ -41,9 +41,10 @@ Usage 页记录完整的请求生命周期：
 | --- | --- |
 | `/account/provider-usage` | 你作为供应商被消费的用量 |
 | `/account/consumer-usage` | 你作为买家消费的用量 |
-| `/account/provider-settings/?tab=income` | 收入与余额：沉淀中、累计到账、收入明细、冻结中的收入 |
+| `/account/provider-settings/` | 收入与余额：沉淀中、累计到账、收入明细、冻结中的收入 |
 | `/account/provider-settings/` | Provider 设置：联系信息、准入策略、准入申请 |
-| `/account/rentals/` | 两个市场租用的统一视图（供应商视角能看到自己的租客） |
+| `/token-market/?view=usage&tab=earnings` | 按量订单和挂售收益 |
+| `/share-market/`、`/client-market/` | 分别进入「挂售」查看租约 |
 | `/clients` | 你的 Client 在线状态，可开控制台和终端 |
 | `/share-market` →「我的挂售」 | 你的挂牌和拼车位状态 |
 
@@ -55,7 +56,7 @@ Usage 页记录完整的请求生命周期：
 
 `/clients` 页的状态是 `online` / `reconnecting` / `offline` / `disabled`。记住 **Router 不会替你重启进程**，`offline` 要你自己处理。
 
-**冻结与争议。** 买家对服务发起争议时，相关收入会被冻结，到「收入与余额」看「冻结中的收入」和原因。
+**冻结与争议。** 租用争议的冻结款项和原因见「收入与余额」。Token 市场的争议不会自动冻结收益，按量订单请到「我的用量 → 挂售收益」查看。
 
 **用量额度触顶。** 租客频繁撞限额说明定价档位没配好，考虑调整。
 

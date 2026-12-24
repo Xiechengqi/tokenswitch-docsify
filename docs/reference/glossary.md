@@ -32,7 +32,7 @@ Share Contract v2 的字段之一。`false`（默认）= 私有，只有 `userGr
 
 `/v1/gateways/register`、`/v1/gateway/*`、`/_gateway/proxy/*`。为未来跨 Router 容量消费者预留的中性适配层。
 
-⚠️ 当前 tenant/seat/grant 契约尚未形成，**普通 Share 的 Gateway inventory / proxy 整体 fail-closed**。它不是第三个交易面，也不是重生的 Token Market。
+⚠️ 当前 tenant/seat/grant 契约尚未形成，**普通 Share 的 Gateway inventory / proxy 整体 fail-closed**。[站内 Token Market](/token-market/quickstart) 使用独立的按量入口。
 
 ### Ingress context
 
@@ -59,7 +59,7 @@ Client 声明自己能把自己的实体子域直接交给租户的能力。旧�
 
 ### Router
 
-`tokenswitch-router` 进程。承担公网入口、SSH 隧道、Share Market、Client Market、平台钱包和公开面。所有和钱有关的逻辑都只在这里。
+`tokenswitch-router` 进程。承担公网入口、SSH 隧道、Token Market、Share Market、Client Market、平台钱包和公开面。所有和钱有关的逻辑都只在这里。
 
 ### Router Owner ⚠️
 
@@ -81,16 +81,21 @@ Client 上的一个对外服务单元，绑定一组供应商账号，有自己�
 
 ### Share Market
 
-Router 内建的 token 市场：Share Owner 挂售拼车位，买家租用。
+Router 内建的拼车市场。Share Owner 挂售拼车位，买家租用。
 
 ### Subscription（订阅）
 
 买家租下一个拼车位后形成的记录。同时冻结进 Router Subscription 和 Client 侧的授权策略。
 
-### Token（两个含义）⚠️
+### Token Market（按量市场）
+
+Router 按模型和来源报价、调度与结算。卖家通过 `token@<本站规范域名>` 授权。官验表明本站 Owner 逐张核对了指定模型的来源，有明确的有效期。见[供给准入](/token-market/admission)。
+
+### Token 与调用凭据
 
 - **模型 token** —— 计量单位，用于 `tokenLimit` 和用量统计
 - **Router 用户 API Token** —— 在 `/account/api-keys` 签发的凭据，scope `share:invoke`
+- **Token 市场 API Key** 用于[按量调用](/token-market/api)，以 `tm_live_` 开头，可以从本站钱包扣款
 
 ### userGrants
 
@@ -100,7 +105,7 @@ Share Contract v2 里授权用户、来源和个人配额的**唯一真值**。`
 
 ### 平台钱包
 
-每个 Router 用户一个的 USD 钱包，Share Market、Client Market 和所有供应商共用，用整数复式账本记账。余额不能提现，可以消费、按邮箱转账或发行卡密。
+每个 Router 用户一个的 USD 钱包，Token Market、Share Market 和 Client Market 在同站共用，用整数复式账本记账。余额不能提现，可以消费、按邮箱转账或发行卡密。
 
 ### 充值维护费
 
@@ -118,7 +123,7 @@ Share Contract v2 里授权用户、来源和个人配额的**唯一真值**。`
 
 ### 收入沉淀
 
-每笔供应商净收入在 `max(买家扣款时间, 履约时间) + 7 天` 后成熟，随后自动计入平台余额。争议中的收入会被冻结。
+每笔供应商净收入在 `max(买家扣款时间, 履约时间) + 7 天` 后成熟，随后自动计入平台余额。租用服务争议会冻结相关收益。按量订单可单独冻结，提交争议本身不会触发冻结。
 
 ### 外部提现 ⚠️
 

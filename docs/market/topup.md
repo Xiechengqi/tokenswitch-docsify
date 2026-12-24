@@ -4,6 +4,6 @@
 >
 > 保留此页只是为了让旧链接不 404。内容不再维护。
 
-旧 Token Market 的充值与余额已下线。现在的充值属于 Router 内建的平台钱包：一个 USD 钱包付两个市场的所有服务，充值另付维护费，余额不能提现。见 **[钱包与计费](/share-market/billing)**。
+旧独立市场充值已下线。站内各市场共用[本站平台钱包](/share-market/billing)，详见[按量计费](/token-market/billing)。
 
 完整的前后对照见 **[已下线功能](/reference/retired)**。

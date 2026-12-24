@@ -1,5 +1,7 @@
 # Share 访问与脱敏
 
+> 本页说明直接调用 Share 的授权。按量购买请用[Token Market 专用 Key 和域名](/token-market/api)。
+
 一个请求打到 Share URL 上之后发生了什么，以及哪些信息在哪一层是可见的。
 
 ## 请求路径

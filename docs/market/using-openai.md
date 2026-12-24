@@ -4,6 +4,6 @@
 >
 > 保留此页只是为了让旧链接不 404。内容不再维护。
 
-现在 Claude Code / Codex CLI / Gemini CLI 的配置方式统一见 **[在 CLI 中使用](/share-market/using-cli)**。
+当前按量接入见[专用 Key 与 Responses](/token-market/api)。直连 Share 请看[在 CLI 中使用](/share-market/using-cli)。
 
 完整的前后对照见 **[已下线功能](/reference/retired)**。

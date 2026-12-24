@@ -12,6 +12,7 @@ Router 自带一个公开 Web 面板，访问区域站点根路径即可（如 `
 | 网络统计 | `GET /v1/public/network-stats` |
 | 公告 | `GET /announcement` |
 | 嵌入用徽章 | `GET /v1/public/embed/global.svg`、`/v1/public/embed/usage/:user_id` |
+| Token Market 模型和报价 | `GET /v1/token-market/models` |
 | Share Market 挂牌目录 | `GET /v1/share-market/listings` |
 | Client 公开聊天室历史 | `GET /v1/chat/*` |
 | Client 进程日志（最近 5 分钟公开投影，最多 10 行） | `GET /v1/server-logs/*` |
@@ -24,8 +25,9 @@ Router 自带一个公开 Web 面板，访问区域站点根路径即可（如 `
 
 | 页面 | 内容 |
 | --- | --- |
-| `/share-market` | Share Market：选购拼车位 /「我的租用」/「我的挂售」 |
-| `/client-market` | Client Market：在线 Client 目录、「我的挂售」、「Client 租用」 |
+| `/token-market/` | [模型广场](/token-market/quickstart)、API Key、我的用量、挂售。Router Owner 另有[管理](/token-market/admission) |
+| `/share-market/` | 拼车位选购、挂售。「选购 → 我的」管理已租的 Share |
+| `/client-market/` | 在线 Client 选购、挂售。「选购 → 我的」管理租约和工作区 |
 | `/clients` | 你的 Client 列表，可开控制台和终端 |
 | `/account` | 账户首页 |
 | `/account/api-keys` | 你的 API Token（调用所有 Share 用的那个） |
@@ -33,11 +35,9 @@ Router 自带一个公开 Web 面板，访问区域站点根路径即可（如 `
 | `/account/provider-usage` | 作为供应商的用量 |
 | `/account/consumer-usage` | 作为买家的用量 |
 | `/account/wallet/` | 平台余额：充值、转账、充值记录、钱包流水、服务争议 |
-| `/account/provider-settings/?tab=income` | 收入与余额（有供应商身份或收入记录时使用） |
-| `/account/rentals/` | Share 市场和 Client 市场租用的统一视图，可按市场过滤 |
-| `/account/provider-settings/` | Provider 设置：联系信息、准入策略、准入申请 |
+| `/account/provider-settings/` | 供应商收入、联系信息、租用准入策略与申请 |
 
-旧地址中，`/account/share/`、`/account/client/` 会跳到 `/account/rentals/`；`/account/market-access`、`/account/market-readiness` 会跳到 `/account/provider-settings/`。旧 `/account/billing` 和 `/account/payments` 已删除，不再提供。
+旧 `/account/rentals/` 书签由 Router 跳转至相应市场。`/account/market-access`、`/account/market-readiness` 会跳到 `/account/provider-settings/`。旧 `/account/billing` 和 `/account/payments` 已删除，不再提供。
 
 ## Client 控制台与终端
 

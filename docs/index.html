@@ -6,11 +6,11 @@
     <link rel="icon" href="/_media/favicon.ico" />
     <meta
       name="keywords"
-      content="TokenSwitch,tokenswitch-client,tokenswitch-router,Claude Code,Codex,Gemini CLI,token,share,拼车"
+      content="TokenSwitch,tokenswitch-client,tokenswitch-router,Claude Code,Codex,Gemini CLI,Token Market,按量计费,Share Market,拼车,Client Market"
     />
     <meta
       name="description"
-      content="TokenSwitch 文档：Client（tokenswitch-client）与 Router（tokenswitch-router），含 Share Market 与 Client Market。"
+      content="TokenSwitch 使用指南涵盖 Token Market 按量调用、Share 拼车、Client 租用、供给准入与自部署。"
     />
     <meta
       name="viewport"
@@ -23,7 +23,7 @@
     <meta property="og:url" content="https://docs.tokenswitch.org/" />
     <meta
       property="og:description"
-      content="TokenSwitch 文档：Client（tokenswitch-client）与 Router（tokenswitch-router），含 Share Market 与 Client Market。"
+      content="TokenSwitch 使用指南涵盖 Token Market 按量调用、Share 拼车、Client 租用、供给准入与自部署。"
     />
 
     <!-- Self-hosted (see docs/vendor/VERSIONS.txt). jsdelivr is unreachable from
@@ -154,6 +154,11 @@
         coverpage: true,
         loadSidebar: true,
         loadNavbar: true,
+        mergeNavbar: true,
+        alias: {
+          '/.+/_sidebar[.]md': '/_sidebar.md',
+          '/.+/_navbar[.]md': '/_navbar.md',
+        },
         maxLevel: 4,
         subMaxLevel: 2,
         search: {

@@ -123,6 +123,11 @@ for (const page of relPages) {
 // check deliberately narrow: historical pages may mention them as history, but
 // the exact current-user instructions below must never come back in live docs.
 const staleProductPhrases = [
+  '两个市场共用',
+  'Router 与两个 Market',
+  '按 token 计量计费已下线',
+  '外部请求只能从 Router 的 Share URL 进来',
+  '--password-stdin',
   '收入与提现',
   '申请 USDT（TRON）提现',
   '提现地址有 24 小时',

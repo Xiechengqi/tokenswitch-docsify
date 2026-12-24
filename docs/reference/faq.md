@@ -4,7 +4,7 @@
 
 ### 我是买家，需要装什么吗？
 
-不需要。你只需要一个 Router 账号和一个 API Token，然后把 CLI 的 base URL 指向 Share URL。见 [租 Share 快速开始](/share-market/quickstart)。
+不需要安装 Client。按量调用可以[在模型广场付费体验](/token-market/quickstart)，或用专用 Key 接入 Responses。长期使用同一个 Share 可[租拼车位](/share-market/quickstart)。
 
 ### 各区域有什么区别？
 
@@ -24,6 +24,24 @@
 ### 汇率是多少？
 
 **所有账目都是 USD。** 人民币只是近似显示：Router 每 15 分钟从 api.exchangerate.fun 获取一次 USD/CNY，汇率不够新时只显示 USD。`TOKENSWITCH_ROUTER_MARKET_USD_CNY_RATE` 只是还没成功获取过时的回退值，不能在 Settings 里改。
+
+## 按量市场
+
+### 能用普通 Share 的 API Token 扣款吗？
+
+不能。按量 API 使用同一站点签发的 `tm_live_…`，地址和 Key 都从「Token 市场 → API Key」复制。网页体验使用登录会话，同样按量收费。见[接入示例](/token-market/api)。
+
+### 为什么同一模型有几个价格？
+
+模型可能来自多个供应商。页面按来源分别报价。网页体验固定所选报价，Key 可限制来源和最高价格倍率。选择「全部」也包含以后新增的官验来源。官验由本站人工核对，标志可展开查看。
+
+### 已给市场邮箱授权，为什么还没开始卖？
+
+标准组合未开放时会等待市场接收，自定义来源需本站逐张核验。已接收后还要检查时段、授权期限、在线状态、健康、额度和并发。卖家见[挂售排查](/token-market/selling)，站点 Owner 见[供给准入](/token-market/admission)。
+
+### 只发一句话也要收 $0.10 吗？
+
+$0.10 是下单门槛和暂占金额，实际按订单结算。网络断开后先查原订单，停止和断线按各自规则处理。见[计费与争议](/token-market/billing)。
 
 ## 买家
 
@@ -51,7 +69,7 @@ Token 存在但无效：可能已被吊销、或者你用了另一个区域签�
 
 ### 报 403 / 被拒绝访问怎么办？
 
-Token 有效但你没被授权访问这个 Share。可能是：租期已到、被 Owner 回收、钱包余额不足导致服务暂停、或者 Owner 撤销了和你的买家关系。去 Share Market「我的租用」看租约状态，去 `/account/wallet/` 看余额。
+Token 有效但你没被授权访问这个 Share。可能是：租期已到、被 Owner 回收、钱包余额不足导致服务暂停、或者 Owner 撤销了和你的买家关系。去 Share Market「选购 → 我的」看租约状态，去 `/account/wallet/` 看余额。
 
 ### 报 413 怎么办？
 
@@ -63,7 +81,7 @@ multipart 形式的 `/v1/images/edits` 另受 Client 内容层限制：单张 20
 
 ### 怎么付款？
 
-先充值到**平台钱包**（`/account/wallet/`，另付维护费，默认 5%），再租用。付费位按日历月从钱包扣款。Share Market、Client Market 和所有供应商共用这一个钱包，不再给某个供应商单独付款。见 [钱包与计费](/share-market/billing)。
+先充值到**平台钱包**（`/account/wallet/`，另付维护费，默认 5%），再租用。付费位按日历月从钱包扣款。Token Market、Share Market 和 Client Market 共用这一个钱包，不再给某个供应商单独付款。见 [钱包与计费](/share-market/billing)。
 
 如果「平台余额」页提示充值暂未开放，说明这个 Router 的官方充值被关闭、仅限 Owner 测试或暂时暂停。已有余额仍可继续消费、转账和续费；没有余额的用户要等 Owner 开放充值。新付费商品不会因此回退到旧的供应商预存与授信轨道。
 
@@ -223,7 +241,9 @@ turso 模式下数据库不可达。Embedded Replica **没有离线写能力**�
 
 ## 兼容与历史
 
-### 我看到的文档提到 Token Market / 充值 / 抽成 / 提现？
+### 旧独立 Token Market 和站内市场有什么关系？
+
+现在的[站内 Token Market](/token-market/quickstart) 由 Router 直接提供，使用本站钱包和专用 Key。
 
 要分两种：
 

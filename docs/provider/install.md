@@ -13,28 +13,14 @@ Client 是 `tokenswitch-client` —— 一个 Rust 单二进制，内嵌 Web 管
 ## 一行安装
 
 ```bash
-curl -fsSL -o install-client.sh \
-  https://raw.githubusercontent.com/Xiechengqi/tokenswitch-router/master/install-client.sh
-
-printf '%s\n' "你的Web密码" | bash install-client.sh \
-  https://jptokenswitch.cc \
-  you@example.com \
-  --password-stdin
+curl -fsSL 'https://sgptokenswitch.cc/install-client.sh' | bash -s -- 'https://sgptokenswitch.cc' 'you@example.com'
 ```
 
-参数：
+从[官网](https://tokenswitch.org/zh/download/)选择你信任的 Router。将示例里的两个站点地址同时换成该 Router，邮箱换成你自己的账号邮箱。脚本下载对应架构的程序到 `/usr/local/bin/tokenswitch-client`，初始化并启动进程。
 
-| 位置 | 含义 |
-| --- | --- |
-| 1 | Router URL（选你的区域站点） |
-| 2 | Owner 邮箱 |
-| 3 | `--password-stdin`，从标准输入读 Web 密码 |
-| 4（可选） | Client 子域名；留空则自动生成一个可读的随机单词子域名 |
-| 5（可选） | `disableWebTerminal`，关掉 Client 自带的 Web 终端 |
+请确认这个邮箱由你控制。该账号可以管理 Client，启用 Web 终端后还能以服务账号执行命令。
 
-> 密码务必用 `--password-stdin`。脚本也支持把密码当第三个参数传，但那会把它留在进程参数和 shell 历史里。
-
-脚本会：下载对应架构的二进制到 `/usr/local/bin/tokenswitch-client` → 初始化配置 → 注册到 Router → 启动一次进程。
+可在邮箱后加 `--client-subdomain my-client` 指定可用的子域名，省略时自动生成。`--disable-web-terminal` 可关闭内置终端。**安装命令不接受密码。** 打开安装摘要或邮件里的 Client URL，在绑定站点完成[邮箱验证或账号登录](/router/login)。
 
 ## 服务不会自动重启
 
@@ -68,24 +54,12 @@ chmod +x /usr/local/bin/tokenswitch-client
 
 tokenswitch-client init \
   --owner-email you@example.com \
-  --router-url https://jptokenswitch.cc \
-  --password '你的Web密码'
+  --router-url https://sgptokenswitch.cc
 
-tokenswitch-client --host 0.0.0.0 --port 15721
+tokenswitch-client --host 127.0.0.1 --port 15721
 ```
 
-也可以完全通过 HTTP 初始化（首次 setup 前不需要鉴权）：
-
-```bash
-curl -fsS -X POST http://127.0.0.1:15721/api/setup/bootstrap \
-  -H 'content-type: application/json' \
-  -d '{
-    "password": "你的Web密码",
-    "ownerEmail": "you@example.com",
-    "routerUrl": "https://jptokenswitch.cc",
-    "clientTunnelSubdomain": ""
-  }'
-```
+首次初始化不会签发登录凭据。请从受信任的本机或私有管理通道完成初始化，再访问 Client URL。
 
 ## 数据存哪
 
@@ -93,7 +67,7 @@ curl -fsS -X POST http://127.0.0.1:15721/api/setup/bootstrap \
 
 | 文件 | 内容 |
 | --- | --- |
-| `server.json` | 密码哈希、owner 邮箱、Router 配置、client tunnel 子域名、请求体上限 |
+| `server.json` | Owner 邮箱、Router 配置、client tunnel 子域名、请求体上限 |
 | `providers.json` | Provider 配置 |
 | `accounts.json` | 账号凭据（加密） |
 | `accounts.key` | 根密钥 |
@@ -108,16 +82,9 @@ curl -fsS -X POST http://127.0.0.1:15721/api/setup/bootstrap \
 
 ## 打开管理界面
 
-```text
-http://<你的服务器>:15721
-```
+优先使用安装摘要里的 Client URL，或从 Router 的 Client 卡片进入控制台。若显示域名尚未绑定，等待安装邮件或从 Router 控制台确认。请将 `15721` 限制在受信任的管理网络内。
 
-两个访问方式：
-
-- **直连** —— 需要 15721 可达。放公网的话建议前面加 HTTPS 反代
-- **经 Router** —— 在 Router 的 `/clients` 页点「控制台」，请求走 client tunnel，**不用暴露端口**
-
-推荐第二种。
+登录后可[创建 Share](/provider/share)，再选择[按量挂售](/token-market/selling)或[出租拼车位](/provider/listing)。
 
 ## 验证
 

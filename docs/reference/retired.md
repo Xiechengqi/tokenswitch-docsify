@@ -10,13 +10,13 @@
 
 现在：
 
-- `/v1/markets*`、`/v1/market/*`、`/_market/proxy/*` 统一返回 **`410 Gone`**
+- 旧注册与代理接口（如 `/v1/markets`、`/v1/market/shares`、`/_market/proxy/*`）返回 **`410 Gone`**。`GET /v1/market/config` 仍提供本站汇率配置
 - 不会创建旧 Market session、host 或 proxy
 - Router migration 19 把旧表复制到临时只读 archive 并校验；migration 21 再次校验后**物理删除**全部旧 live/archive 表，只留一份不含身份信息的聚合 retirement receipt
 
-**替代**：Router 内建的 [Share Market](/provider/listing)，卖固定拼车位而不是 token 计量。
+现在按模型用量购买，请从主站 `/token-market/` 进入[站内 Token Market](/token-market/quickstart)。它使用本站钱包和新的专用 Key。想租固定拼车位可选 [Share Market](/share-market/quickstart)。
 
-## Token Market 的抽成与 Gate.io 提现
+## 旧 Token Market 的抽成与 Gate.io 提现
 
 **状态：完全下线。**
 
@@ -47,13 +47,13 @@
 
 **替代**：[钱包与计费](/share-market/billing)（买家）和 [收入与余额](/provider/billing)（供应商）。
 
-## 市场签发的 API Key
+## 旧独立市场签发的 API Key
 
 **状态：完全下线。**
 
 旧模型：在 Token Market 充值，市场给你签一个 `sk-...` key，用它调用市场端点。
 
-**替代**：Router 用户 API Token（`/account/api-keys`），一个 Token 走遍你有权访问的所有 Share，scope 是 `share:invoke`。
+按量调用需新建[市场专用 Key](/token-market/api)。直连 Share 使用 Router 用户 API Token（`/account/api-keys`），一个 Token 走遍你有权访问的所有 Share，scope 是 `share:invoke`。
 
 ## Tauri 桌面客户端
 
@@ -103,13 +103,13 @@ camelCase 和 snake_case 两套写法都 **fail-closed**。它们不会被静默
 - Client 加载旧 `shares.json` 时：canonical `userGrants` 缺失才从旧 ACL 收集 ShareTo 邮箱；`freeAccess` 缺失时旧 `forSale=Free` 迁为公开免费，**旧 `Yes` 一律收窄为私有**；删除全部退休字段后原子写回并重新解析验证，验证失败则启动失败
 - Router migration 20：创建 `shares.free_access` 与 `share_access_policy_version`，安装 Free 与 Share Market entitlement 的双向互斥约束
 
-## 官方价格比例
+## 旧 Share 的官方价格比例
 
 **状态：退役。**
 
 旧模型：Share 可以按「官方价格的百分之多少」定价，还能按 app 分别设。
 
-**替代**：报价只属于 [listing / seat](/provider/pricing)，每月 USD 价格由 Owner 自定，没有任何官方参考价。
+当前[拼车位月租](/provider/pricing)由卖家设定。[按量订单](/token-market/billing)的官方价倍率由 Router 按来源和模型设定，旧 Share 字段不会重新生效。
 
 ## `shared_with_emails` 输入框
 
@@ -137,21 +137,21 @@ camelCase 和 snake_case 两套写法都 **fail-closed**。它们不会被静默
 
 它是为未来跨 Router 容量消费者预留的**中性适配层**，用 Ed25519 签名 + timestamp + nonce + body SHA-256 + scope。当前 tenant/seat/grant 契约尚未形成，**普通 Share 的 Gateway inventory / proxy 整体 fail-closed**。
 
-它不是第三个交易面，也不能被描述为已完成的 Token Market。
+站内按量调用走[专用域名](/token-market/api)，不经过这些 Gateway 接口。
 
 ## 对照表
 
 | 旧的 | 新的 |
 | --- | --- |
 | Tauri 桌面应用 | `tokenswitch-client`（Rust 单二进制 + Web UI） |
-| 独立 Token Market 服务 | Router 内建 Share Market |
-| 市场签发的 `sk-...` key | Router 用户 API Token |
+| 独立 Token Market 服务 | [站内按量市场](/token-market/quickstart)或拼车市场 |
+| 市场签发的 `sk-...` key | 按量使用专用 `tm_live_…`，直连 Share 使用 Router 用户 API Token |
 | Token Market 充值 + 余额 + 抽成 + Gate.io 提现 | 平台钱包：充值 + 维护费，平台服务费，成熟收益自动进入封闭余额 |
 | USD 赊账 + 线下付款 + 供应商确认（供应商直收） | 平台钱包（新付费商品的唯一资金轨道） |
-| 按 token 计量计费 | 按拼车位月价，付费位先按健康服务时长试用 |
+| 旧独立市场计量计费 | [站内按量计费](/token-market/billing)，拼车位另按月租结算 |
 | 按天计价、按健康服务秒数计费 | 按日历月计价（按天只为已有挂牌和合同保留） |
 | `for_sale` / `shared_with_emails` / `acl` | `freeAccess` / `userGrants` |
-| 官方价格百分比 | Owner 自定每月 USD 价格 |
+| 旧 Share 官方价格百分比 | 拼车位由卖家定月租，按量市场由 Router 定倍率 |
 | `ledger` 五个余额字段 | 平台钱包的 USD 复式账本 |
 
 ## 延伸阅读

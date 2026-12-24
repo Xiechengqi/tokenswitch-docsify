@@ -182,7 +182,9 @@ function pageShell({ route, file }) {
    * duplicate is deliberate: plain HTML links are how an agent that never
    * executes JavaScript reaches every other page. */
   const prerendered = [
-    `<aside class="sidebar"><nav class="sidebar-nav">${sidebarHtml}</nav></aside>`,
+    // Docsify 4 adopts the first <nav> as its top bar. Keep the prerendered
+    // sidebar out of that lookup or the live sidebar and its search stay empty.
+    `<aside class="sidebar"><div class="sidebar-nav" role="navigation">${sidebarHtml}</div></aside>`,
     `<main class="content"><article class="markdown-section">${contentHtml}</article></main>`,
   ].join('\n');
   html = html.replace('<div id="app"></div>', `<div id="app">${prerendered}</div>`);
@@ -227,7 +229,7 @@ writeFileSync(
 const llmsLines = [
   '# TokenSwitch 文档',
   '',
-  '> TokenSwitch 是开源的 Claude Code / Codex / Gemini token 共享网络。tokenswitch-client 跑在 Provider 自己的 Linux 机器上并持有凭证；tokenswitch-router 在各区域终止子域名、验签、计量并承载 Share Market 与 Client Market。',
+  '> TokenSwitch 是开源的 Claude Code / Codex / Gemini token 共享网络。tokenswitch-client 跑在 卖家的 Linux 机器上并持有上游凭据。tokenswitch-router 在各区域提供 Token Market 按量交易、Share Market 拼车与 Client Market 在线工作区租用。',
   '',
   '## Pages',
   '',

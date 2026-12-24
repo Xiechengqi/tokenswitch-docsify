@@ -4,6 +4,6 @@
 >
 > 保留此页只是为了让旧链接不 404。内容不再维护。
 
-按 token 计量计费已下线。现在付费拼车位按月计价、从平台钱包扣款，通常先有一段按健康服务时长计的试用。见 **[钱包与计费](/share-market/billing)**。
+原独立市场账本已退役。当前[Token Market 按量结算](/token-market/billing)，[拼车位按租约计费](/share-market/billing)。
 
 完整的前后对照见 **[已下线功能](/reference/retired)**。

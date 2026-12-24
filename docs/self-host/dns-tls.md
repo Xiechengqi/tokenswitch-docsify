@@ -17,6 +17,12 @@ example.com        A     <Router IP>
 TOKENSWITCH_ROUTER_TUNNEL_DOMAIN=example.com
 ```
 
+## 按量市场的专用主机
+
+启用 [Token Market](/token-market/admission) 前，在 Router 规范域名下保留 `token` 子域名与 `token@<规范域名>` 角色地址。确认 `https://token.example.com` 的 DNS、TLS 证书和 Host 转发都指向同一 Router。控制台仍在主站 `/token-market/`。
+
+反向代理应支持至少 2 MiB 的请求体、长连接和 SSE 流式传输。关闭 SSE 缓冲和付费 POST 的自动重试，日志避免记录 Authorization、请求正文和密钥。无凭据检查主站 `GET /v1/token-market/models` 后，再用测试 Key 验证专用主机的 `GET /v1/models`。
+
 ## 两条端口，两种性质
 
 | 端口 | 用途 | 能不能过 CDN |

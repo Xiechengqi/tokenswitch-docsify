@@ -10,28 +10,19 @@
 - 至少一份可用的上游凭据
 - 一个邮箱
 
-没有服务器？去 [Client Market 租一个在线 Client](/client-market/rent-host)。你得到的是隔离工作区，不是 SSH 主机；拿到后直接从第 2 步继续。
+准备在 Token 市场按量出售时，请使用自己的 Client。出租中的 Client 不承接该市场的订单。仅需工作区或准备提供拼车位时，可去 [Client Market 租一个在线 Client](/client-market/rent-host)。你得到的是隔离工作区，不是 SSH 主机；拿到后直接从第 2 步继续。
 
 ## 1. 装 Client
 
 ```bash
-printf '%s
-' "你的Web密码" | bash install-client.sh   https://jptokenswitch.cc   you@example.com   --password-stdin
+curl -fsSL 'https://sgptokenswitch.cc/install-client.sh' | bash -s -- 'https://sgptokenswitch.cc' 'you@example.com'
 ```
 
-脚本会下载 `tokenswitch-client` 二进制、初始化配置、注册到 Router 并启动一次。
-
-详见 [安装 Client](/provider/install)。
+将示例站点和邮箱换成你信任的 Router 与自己的账号邮箱。脚本下载 Client、初始化并启动进程。可选参数见[安装 Client](/provider/install)。
 
 ## 2. 打开管理界面
 
-```text
-http://<你的服务器>:15721
-```
-
-用刚才设的密码登录。
-
-也可以从 Router 的 **Clients** 页（`/clients`）点「控制台」，在弹窗里打开 —— 走的是 client tunnel，不需要暴露 15721 端口到公网。
+打开安装摘要或邮件中的 Client URL，按提示在绑定的 Router 验证邮箱，已有账号也可用登录密码。安装时不能指定密码。也可从 Router 的 Client 卡片打开控制台，无需公开 `15721`。
 
 ## 3. 添加 Provider 和账号
 
@@ -53,7 +44,11 @@ Share 是对外的入口。绑定一个或多个账号，Router 给它分配子�
 
 详见 [创建 Share](/provider/share)。
 
-## 5. 挂到 Share Market
+## 5. 选择如何出售
+
+如果只在晚上闲置或本周期即将结束，可[按时段挂售到 Token Market](/token-market/selling)。先确认上游许可，再授权本站市场邮箱。价格由站点设定，后续看「Token 市场 → 我的用量 → 挂售收益」。走这条路径可跳过下面的拼车配置。
+
+### 出租拼车位
 
 回到 Router 的 **Share Market**（`/share-market`），点「添加 Share」，从你当前 active、尚未挂售的 Share 里选一个。
 
@@ -69,7 +64,7 @@ Share 是对外的入口。绑定一个或多个账号，Router 给它分配子�
 
 详见 [挂到市场](/provider/listing)。
 
-## 6. 配准入策略
+## 6. 配拼车准入策略
 
 付费位默认**白名单**（界面上叫「仅可信买家」）—— 别人租之前要你批准。
 
@@ -93,9 +88,10 @@ Share 是对外的入口。绑定一个或多个账号，Router 给它分配子�
 | --- | --- |
 | 只给几个朋友用，不收钱 | 私有 Share + `userGrants` 逐个授权，不挂市场 |
 | 公开免费给所有登录用户 | 开 `freeAccess`（**不能同时挂市场**） |
-| 收钱 | 挂 Share Market，配拼车位价格 |
+| 按量出售闲置时段 | 私有 Share + 绑定站点的市场授权，核对接单时段和限额 |
+| 按月出租 | 挂 Share Market，配拼车位价格 |
 
-`freeAccess` 和市场挂牌**严格互斥**，系统在业务事务和数据库层双向阻止。
+`freeAccess` 和拼车挂牌**严格互斥**，系统在业务事务和数据库层双向阻止。
 
 ## 延伸阅读
 

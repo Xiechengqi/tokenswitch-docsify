@@ -6,9 +6,7 @@ TokenSwitch 的系统级文档站，发布在 **[docs.tokenswitch.org](https://d
 Client **[tokenswitch-client](https://github.com/Xiechengqi/tokenswitch-client)** ·
 Router **[tokenswitch-router](https://github.com/Xiechengqi/tokenswitch-router)**
 
-TokenSwitch 是一组开源工具，让手上有 AI 编程订阅额度的人和想用这些额度的人直接连接：
-Share Owner 把订阅账号做成一个 Share，在上面开出拼车位；买家租一个位置（付费位按月计价），用自己的
-Claude Code / Codex CLI / Gemini CLI 直连。没有代充、没有 API key 转卖；付费统一走 Router 内的平台钱包。
+TokenSwitch 由 Client 和 Router 组成。买家可按模型用量付费、租 Share 拼车位，或租在线 Client 工作区。卖家在自己的 Client 上管理上游账号，Router 按站点管理准入和 USD 钱包。
 
 ## 内容在哪
 
@@ -17,9 +15,10 @@ Claude Code / Codex CLI / Gemini CLI 直连。没有代充、没有 API key 转�
 | 入口 | 路径 |
 | --- | --- |
 | 架构与概念 | `docs/intro/` |
-| 想用 token | `docs/share-market/` |
+| 按量调用、挂售、准入与官验 | `docs/token-market/` |
+| 租 Share 拼车位 | `docs/share-market/` |
 | 想出 token | `docs/provider/` |
-| 想出/租主机 | `docs/client-market/` |
+| 出借或租用在线 Client | `docs/client-market/` |
 | 想自部署 | `docs/self-host/` |
 | Router 控制台 | `docs/router/` |
 | 名词、FAQ、环境变量 | `docs/reference/` |

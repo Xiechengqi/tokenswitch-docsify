@@ -40,6 +40,12 @@ x-goog-api-key: <token>
 | 一个头都没带 | `401 missing-router-api-token` |
 | Token 无效 / 无 `share:invoke` scope | `401 invalid-router-api-token` |
 
+## Token 市场的隐私和扣款权限
+
+网页体验和[按量 API](/token-market/api)的正文都交给第三方卖家的设备处理，卖家可能留存。官验只说明本站核对过来源，无法保证请求保密或上游没有转发。请勿提交密钥、隐私信息和未经允许外发的代码。
+
+市场专用 Key 可从钱包扣款。按应用分配 Key，限制来源、模型、倍率、额度和期限。登录后可以在市场页再次查看完整 Key，离开共用设备前请退出。新版市场 Key 的可查看副本加密保存在 Router。泄露时立即暂停、换新或撤销，并核对[订单](/token-market/billing)。下节只涉及普通 Router 用户 API Token。
+
 ## ⚠️ Router 用户 API Token 以明文存储
 
 Router 把用户 API Token 存在明文列（`user_api_tokens.token_plaintext`）里，以支持在界面上重复显示。

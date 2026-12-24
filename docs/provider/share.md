@@ -19,7 +19,7 @@ https://<子域名>.jptokenswitch.cc
 
 ## 访问契约只有三件事
 
-Share Contract v2，Owner 可编辑的就这些：
+以下是自 Share Contract v2 起使用的访问字段。
 
 | 字段 | 含义 |
 | --- | --- |
@@ -27,7 +27,7 @@ Share Contract v2，Owner 可编辑的就这些：
 | `userGrants` | 授权用户、来源和个人配额的**唯一真值** |
 | `tokenLimit` / `parallelLimit` | Share 级总限额 |
 
-没有别的了。早期版本的 `acl`、`forSale`、`officialPricePercent`、`sharedWithEmails`、`marketAccessMode`、`accessByApp`、`appSettings` **全部退役**，camelCase 和 snake_case 两套写法都会被拒绝（fail-closed），不是静默忽略。
+早期版本的 `acl`、`forSale`、`officialPricePercent`、`sharedWithEmails`、`marketAccessMode`、`accessByApp`、`appSettings` **全部退役**，camelCase 和 snake_case 两套写法都会被拒绝（fail-closed），不是静默忽略。
 
 ## 两种访问状态
 
@@ -44,7 +44,11 @@ Share Contract v2，Owner 可编辑的就这些：
 
 **没有单独的「授权邮箱」输入框** —— 授权和配额是同一件事，在同一个地方配。
 
-## 市场托管的授权是只读的
+## Token 市场授权可由卖家修改
+
+在同一张授权表添加绑定站点的 `token@<Router 规范域名>`，识别为 `role=token_market` 后设置额度、并发和期限。该角色只接受 Router 签名的市场订单。尚未开放相应模型时也可先授权。首次在本地添加默认全天，需限制时段请从 Router 同步设置。详见[挂售与接单时段](/token-market/selling)。
+
+## 拼车市场托管的授权是只读的
 
 Router Share Market 创建的授权条目带 `manager=routerShareMarket`，由 Router 独占管理。
 
@@ -54,11 +58,11 @@ Router Share Market 创建的授权条目带 `manager=routerShareMarket`，由 R
 
 想收回市场租客，用市场页的「强制回收」，不要试图直接删授权条目。
 
-## freeAccess 和挂市场互斥
+## 公开免费与拼车挂牌互斥
 
-一个 Share 要么公开免费，要么挂到市场卖，**不能同时**。
+公开免费的 Share 无法接 Token 市场新单，也不能同时挂售拼车位。
 
-系统在两个层面强制：业务事务检查 + 数据库触发器双向阻止。而且：
+业务事务和数据库触发器会阻止同时公开免费和挂售拼车位。
 
 - Share Market 的「添加 Share」候选列表**排除**已开 `freeAccess` 的 Share
 - 一个还没应用的「开启 Free」控制面编辑，也会阻止新建或重新打开挂牌
@@ -69,13 +73,14 @@ Share 级 `tokenLimit` / `parallelLimit` 是总闸。每个授权条目里还可
 
 用户周期的重基线（`usageRebase`）由 **Client 保存**，通过 descriptor 下发给 Router。**Router 没有编辑权。**
 
-## 三种典型配法
+## 典型配法
 
 | 场景 | 配法 |
 | --- | --- |
 | 只给几个朋友 | 私有（默认）+ 手工 `userGrants` 逐个授权，不挂市场 |
 | 公开免费给所有登录用户 | 开 `freeAccess`，不挂市场 |
-| 收钱 | 保持私有，[挂到 Share Market](/provider/listing)，授权由市场托管 |
+| 按量出售 | 保持私有，[授权本站 Token 市场](/token-market/selling)，可设置接单时段 |
+| 出租拼车位 | 保持私有，[挂到 Share Market](/provider/listing)，授权由市场托管 |
 
 ## 停用与删除
 

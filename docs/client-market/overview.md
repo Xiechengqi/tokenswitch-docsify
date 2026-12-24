@@ -1,6 +1,6 @@
 # Client Market 概览
 
-Share Market 交易的是 **token 额度**。Client Market 交易的是**在线 Client 的服务能力和网络出口**。
+[Token Market](/token-market/quickstart) 按模型用量收费，Share Market 出租拼车位。Client Market 交易的是**在线 Client 的服务能力和网络出口**。
 
 ## 它解决什么
 

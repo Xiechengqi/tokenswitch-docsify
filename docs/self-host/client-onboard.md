@@ -7,45 +7,20 @@
 ## 安装
 
 ```bash
-curl -fsSL -o install-client.sh \
-  https://raw.githubusercontent.com/Xiechengqi/tokenswitch-router/master/install-client.sh
-
-printf '%s\n' "Web密码" | bash install-client.sh \
-  https://example.com \
-  owner@example.com \
-  --password-stdin \
-  my-client
+curl -fsSL 'https://example.com/install-client.sh' | bash -s -- 'https://example.com' 'owner@example.com' --client-subdomain my-client
 ```
 
-第四个参数是 Client 子域名，留空则自动生成一个可读的随机单词子域名，Server 会尽量在 Router 上验证可用性。
-
-第五个可选参数 `disableWebTerminal` 关掉 Client 自带的 Web 终端。
+请换成本站 Router URL 和自己的邮箱。省略 `--client-subdomain my-client` 时自动分配子域名。可加 `--disable-web-terminal` 关闭 Web 终端。请为 Token 市场保留 `token` 子域名。
 
 ## 手工接入
 
-已经装好 Client 的话，直接初始化：
+已有二进制且尚未初始化时，在服务账号下运行以下命令，然后启动 Client。
 
 ```bash
-tokenswitch-client init \
-  --owner-email owner@example.com \
-  --router-url https://example.com \
-  --password 'Web密码'
+tokenswitch-client init --owner-email owner@example.com --router-url https://example.com
 ```
 
-或者通过 HTTP（首次 setup 前不需要鉴权）：
-
-```bash
-curl -fsS -X POST http://127.0.0.1:15721/api/setup/bootstrap \
-  -H 'content-type: application/json' \
-  -d '{
-    "password": "Web密码",
-    "ownerEmail": "owner@example.com",
-    "routerUrl": "https://example.com",
-    "clientTunnelSubdomain": "my-client"
-  }'
-```
-
-响应里的 `sessionToken` 可以直接当 Bearer token 用。
+安装、命令行和 Web 初始化均不接受登录密码。打开 Client URL，在绑定站点完成邮箱验证或登录。详见[安装 Client](/provider/install)。
 
 ## 接入时发生了什么
 

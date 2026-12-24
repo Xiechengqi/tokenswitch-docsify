@@ -7,7 +7,15 @@
   - [关键概念](/intro/concepts)
   - [角色与入门路径](/intro/roles)
 
-- 租 Share（用 token）
+- Token Market（按量交易）
+
+  - [选模型与付费体验](/token-market/quickstart)
+  - [API Key 与 Responses](/token-market/api)
+  - [计费与争议](/token-market/billing)
+  - [挂售 Share 与接单时段](/token-market/selling)
+  - [供给准入与官验](/token-market/admission)
+
+- Share Market（租拼车位）
 
   - [快速开始](/share-market/quickstart)
   - [挑选与租用拼车位](/share-market/rent)
@@ -22,7 +30,7 @@
   - [创建 Share](/provider/share)
   - [挂售拼车位](/provider/listing)
   - [定价与服务期限](/provider/pricing)
-  - [市场准入](/provider/access)
+  - [租用准入](/provider/access)
   - [收入与余额](/provider/billing)
   - [看用量](/provider/dashboard)
 

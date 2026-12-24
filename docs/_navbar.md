@@ -8,7 +8,9 @@
 
 - 我是…
 
-  - [想用 token](/share-market/quickstart)
+  - [按量使用模型](/token-market/quickstart)
+  - [按时段挂售](/token-market/selling)
+  - [租拼车位](/share-market/quickstart)
   - [想出 token](/provider/quickstart)
   - [出租/租用在线 Client](/client-market/overview)
   - [想自部署](/self-host/overview)

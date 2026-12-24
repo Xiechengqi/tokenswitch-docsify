@@ -1,6 +1,6 @@
 # 架构
 
-TokenSwitch 有**三个逻辑角色**，但只有**两个运行时组件**：Client（`tokenswitch-client`）和 Router（`tokenswitch-router`）。Router 进程同时承担 Router、Share Market、Client Market 和平台钱包。
+TokenSwitch 有**三个逻辑角色**，但只有**两个运行时组件**：Client（`tokenswitch-client`）和 Router（`tokenswitch-router`）。Router 进程同时承担 路由、Token Market、Share Market、Client Market 和平台钱包。
 
 ## 组件
 
@@ -15,7 +15,7 @@ Rust 单二进制，内嵌 Web 管理界面，跑在 Share Owner 或 Client 租�
 - 创建 Share，把账号绑定到 Share 上
 - 向 Router 注册 installation、申请子域名、建立 SSH 反向隧道
 - 反代转发 Claude Messages、Codex Chat Completions / Responses、Gemini `/v1beta/*`、OpenAI 兼容 `/v1/models`
-- 记录 usage（token 数、状态、延迟），**不计算成本或金额**
+- 记录用量、状态与延迟，执行授权额度检查。按量定价与钱包结算由 Router 负责
 - 支持 Client Market 的独占管理、租户工作区、租约升级与清理
 
 默认监听 `15721`。这个端口承载管理 UI、控制面和健康检查，**不对外提供推理 API**。
@@ -27,12 +27,12 @@ Rust 单二进制，部署在公网。单进程承担：
 1. **HTTP 服务**：API、Host 子域名反向代理、内嵌前端
 2. **SSH 服务**：Client 主动拨出的反向端口转发
 3. **数据存储**：业务库使用本地 libSQL 或 Turso Embedded Replica，metrics 独立
-4. **内建市场**：Share Market 与 Client Market
-5. **平台钱包**：两个市场共用的 USD 复式账本
+4. **内建市场**涵盖按量模型、拼车位和在线 Client 租用
+5. **平台钱包**：同站共用的 USD 复式账本
 
 Router **不存任何上游 API key 明文**。
 
-## 数据面链路
+## 直连 Share 的数据链路
 
 ```text
 Claude Code / Codex CLI / Gemini CLI
@@ -57,6 +57,12 @@ Client 侧验签使用非对称新鲜度窗口：最多接受 30 秒前签发、
 
 浏览器直接访问 Client 自己的 Web 界面。Router 的 Clients 页也可以在授权后经 client tunnel 打开 Client 控制台；在 Client Market 租约中，这个入口只属于当前租户。
 
+## Token Market
+
+在专用主机 `token.<Router 规范域名>` 调用 Responses，或在模型广场发起网页付费体验。Router 校验范围、价格和预算，选择有市场授权的 Share，签发执行许可。Client 通过现有隧道接单，在请求发往上游前复核绑定、模型、权限和并发。买家的市场 Key 留在 Router 侧。
+
+卖家可限制接单时段，Owner 可开放标准组合或逐张核验自定义来源。见[供给准入](/token-market/admission)和[计费规则](/token-market/billing)。
+
 ## Share Market
 
 Share Owner 把 active Share 挂到 Share Market，最多创建 **20 个拼车位**。每个拼车位独立配置 Token 或美元等值用量额度、并发限额、每月 USD 价格、试用和服务期限。
@@ -73,9 +79,9 @@ Client Market 出租**在线 Client 的服务能力和网络出口**，不是 SS
 
 ## 平台钱包
 
-和钱有关的逻辑**只在 Router**。Client 只统计 token、状态和延迟，执行授权，不碰钱。
+和钱有关的逻辑**只在 Router**。Client 记录用量并执行授权额度，美元等值限额只用于判断剩余使用资格。
 
-每个 Router 用户有一个 USD 平台钱包，两个市场共用：
+同一 Router 内每个用户有一个 USD 钱包。按量订单暂占余额并按核实用量结算。拼车和 Client 租用按以下流程结算。
 
 ```text
 买家充值（另付维护费，默认 5%）

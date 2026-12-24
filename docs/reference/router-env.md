@@ -6,13 +6,13 @@
 
 **重要**：Router 首次启动时若该文件不存在会自动生成一份带默认值的 `.env`；并且该文件中的值**会覆盖进程已有的环境变量**。想用外部环境变量注入配置，必须先确认 `.env` 里没有同名项。
 
-前缀统一为 `TOKENSWITCH_ROUTER_`。下表省略前缀。
+常规项前缀为 `TOKENSWITCH_ROUTER_`，下表省略前缀。文末按量市场调度参数使用完整变量名。
 
 ## 必改项
 
 | 变量 | 默认 | 说明 |
 | --- | --- | --- |
-| `TUNNEL_DOMAIN` | `0.0.0.0:8787` | 公共 tunnel 域名。必须改成你的真实域名，且该域名要有 `*.域名` 泛解析。`api.域名` 是统一入口，`api` 为保留标签 |
+| `TUNNEL_DOMAIN` | `0.0.0.0:8787` | 公共 tunnel 域名。必须改成你的真实域名，且该域名要有 `*.域名` 泛解析。`api.域名` 是统一入口，`api`、`token` 为保留标签 |
 | `SSH_PUBLIC_ADDR` | `{TUNNEL_DOMAIN}:{SSH_PORT}` | 下发给 Client 的 SSH 地址。**用 Cloudflare 代理时必须填源站 IP 或 DNS-only 子域 + 端口**，否则 Client 连不上 |
 | `OWNER_EMAIL` | `router@{TUNNEL_DOMAIN}`（去端口、小写） | **Router Owner** 邮箱：始终是管理员；也是唯一能管理平台钱包的账号（财务模式、充值渠道、充值维护费、平台服务费） |
 | `USE_LOCALHOST` | `false` | `false` 时 tunnel URL 用 `https://` |
@@ -192,6 +192,18 @@ Client 审计日志落在 Router 自有的 JSONL/gzip 文件里，**不进业务
 平台钱包的其余设置（财务模式、DujiaoPay 与 Binance Pay 充值渠道、维护费、转账限额、平台服务费）不走环境变量，由 Router Owner 在 Settings 的「平台钱包」面板里配置。Binance Pay 账号各自配置 socks5 代理，没有 `BINANCE_*` 环境变量。
 
 `REQUEST_MODERATION_MASTER_KEYS` / `REQUEST_MODERATION_MASTER_KEY` 是请求审核凭据的加密主密钥，格式同支付主密钥。
+
+## 站内 Token 市场
+
+市场专用 Key 的加密主密钥默认在 Router 数据目录的 `token-market-master-key`，也可配置 `TOKENSWITCH_ROUTER_TOKEN_MARKET_MASTER_KEY` 或多版本 `TOKENSWITCH_ROUTER_TOKEN_MARKET_MASTER_KEYS`。与数据库分开备份，务必保留所有仍被引用的密钥版本。已有密文时缺少所需密钥会影响启动和恢复。
+
+[供给准入与官验](/token-market/admission)、折扣和开关由站点 Owner 在「Token 市场 → 管理」配置。调度的可选进程变量如下，使用完整名称。
+
+| 变量 | 缺省 | 用途 |
+| --- | --- | --- |
+| `TOKENSWITCH_TOKEN_MARKET_SCHEDULER` | `balanced` | 同价按负载均衡。`shadow` 沿用轮转，`quality` 在同价、同等负载等条件下考虑历史质量 |
+| `TOKENSWITCH_TOKEN_MARKET_BALANCE_MODELS` | 未设 | 用逗号分隔完整模型 ID，仅为这些模型启用选定策略，其他模型沿用轮转 |
+| `TOKENSWITCH_TOKEN_MARKET_WAIT_MS` | `200` | 繁忙时一次短暂等待的毫秒数，范围 0 至 500，设 0 关闭 |
 
 ## 延伸阅读
 

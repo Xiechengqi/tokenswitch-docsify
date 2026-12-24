@@ -48,6 +48,12 @@ Router 需要修改 Client 上的 Share 状态时（例如租用成功后新增�
 
 由 `routerShareMarket` 管理的授权条目对 Share Owner 是只读的：普通 Share 编辑不能修改或删除它们。
 
+## Token Market（按量交易）
+
+买家选模型和来源，使用网页体验或专用 Key 按实际用量付费。卖家给 `token@<Router 规范域名>` 的授权是 `userGrants` 中的特殊角色，允许本站签名订单共用一份额度和并发。它不提供普通用户登录或直接调用权限。
+
+标准来源按「模型 ID × 来源」接收。自定义 Responses 需要站点 Owner 逐张核验并定价。授权、[准入](/token-market/admission)与[当前能否接单](/token-market/selling)分别检查。
+
 ## Listing（挂售）与拼车位（Seat）
 
 **Listing** 是一个 Share 在 Share Market 上的挂牌。一个挂牌下最多 **20 个拼车位**。
@@ -59,7 +65,7 @@ Router 需要修改 Client 上的 Share 状态时（例如租用成功后新增�
 - 付费位：试用时间与和额度单位一致的试用预算，之后按日历月续
 - 免费位：服务期限 1–365 天固定期限，或无固定期限
 
-一个 Share 要么开 `freeAccess` 公开，要么挂售，**两者互斥**。
+公开免费与拼车挂牌互斥。已授权 Token 市场的 Share 要先停止按量挂售才可用于拼车。
 
 ## Subscription（租用关系）
 
@@ -75,14 +81,14 @@ Router 需要修改 Client 上的 Share 状态时（例如租用成功后新增�
 
 ## 平台钱包（Platform wallet）
 
-每个 Router 用户一个 USD 钱包，**Share Market、Client Market 和所有供应商共用**。
+每个 Router 用户一个 USD 钱包，**Token Market、Share Market 和 Client Market 在本站共用**。
 
 - 充值走 Router 内置的加密货币支付渠道，充值时另付维护费（默认 5%）
 - 租用先报价（不冻结），确认后冻结所需金额，授权下发或租户工作区开通成功才扣款
 - 余额**不能提现**，但可以免费转给同一 Router 上的其他用户；高风险转账用登录密码确认，不使用交易邮箱验证码
 - 新付费发布、报价和购买统一使用平台钱包；`disabled / shadow / enabled` 只控制官方充值入口开放范围，不恢复旧的供应商直收轨道
 
-见 [钱包与计费](/share-market/billing)。
+见[租用计费](/share-market/billing)与[按量计费](/token-market/billing)。
 
 ## 试用与月租
 

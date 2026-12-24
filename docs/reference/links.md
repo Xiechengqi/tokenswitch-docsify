@@ -5,7 +5,7 @@
 | 项目 | 角色 | 仓库 |
 | --- | --- | --- |
 | **tokenswitch-client** | Client（本体） | [Xiechengqi/tokenswitch-client](https://github.com/Xiechengqi/tokenswitch-client) |
-| **tokenswitch-router** | Router + Client / Share Market | [Xiechengqi/tokenswitch-router](https://github.com/Xiechengqi/tokenswitch-router) |
+| **tokenswitch-router** | Router、Token / Share / Client Market | [Xiechengqi/tokenswitch-router](https://github.com/Xiechengqi/tokenswitch-router) |
 | **本文档站** | 系统文档 | [Xiechengqi/tokenswitch-docsify](https://github.com/Xiechengqi/tokenswitch-docsify) |
 
 > 系统只有**两个运行时组件**：`tokenswitch-client` 与 `tokenswitch-router`。Tauri 桌面应用与独立的 Token Market 服务已不再是运行时角色，见 [已下线功能](/reference/retired)。
@@ -21,10 +21,10 @@ wget https://github.com/Xiechengqi/tokenswitch-client/releases/download/latest/t
 wget https://github.com/Xiechengqi/tokenswitch-client/releases/download/latest/tokenswitch-client-linux-arm64
 ```
 
-一键安装脚本（Router 仓库提供，也是 Client Market 自动开通时用的同一份）：
+[安装 Client](/provider/install) 时请使用信任的 Router 地址与自己的账号邮箱。
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/Xiechengqi/tokenswitch-router/master/install-client.sh)
+curl -fsSL 'https://example.com/install-client.sh' | bash -s -- 'https://example.com' 'owner@example.com'
 ```
 
 Router：
@@ -39,6 +39,8 @@ wget https://github.com/Xiechengqi/tokenswitch-router/releases/download/latest/t
 官网网络页汇总新加坡和美国两个种子最近验证可用的公开站点。每个站点使用自己的域名、账号和账务。[查看站点与域名](https://tokenswitch.org/zh/network/)
 
 ## 仓库内的权威文档
+
+[站内 Token Market 运维与协议](https://github.com/Xiechengqi/tokenswitch-router/blob/master/docs/architecture/token-market.md) · [买家接入](/token-market/api) · [卖家挂售](/token-market/selling) · [站点准入](/token-market/admission)
 
 系统文档（本站）讲「怎么用」，仓库文档讲「怎么实现」。有冲突时以仓库文档为准。
 

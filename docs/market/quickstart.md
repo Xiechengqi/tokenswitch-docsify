@@ -4,6 +4,6 @@
 >
 > 保留此页只是为了让旧链接不 404。内容不再维护。
 
-独立 Token Market 已完全下线。现在租 token 请看 **[租 Share 快速开始](/share-market/quickstart)**。
+旧独立市场已停用。按模型使用请看[站内 Token Market 快速开始](/token-market/quickstart)，需要固定席位请看[租 Share](/share-market/quickstart)。
 
 完整的前后对照见 **[已下线功能](/reference/retired)**。

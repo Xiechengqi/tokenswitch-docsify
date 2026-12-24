@@ -1,5 +1,7 @@
 # 租 Share 快速上手
 
+> 只想按实际用量付费，可先看[Token Market 快速开始](/token-market/quickstart)。
+
 目标：十分钟内让你的 Claude Code / Codex CLI / Gemini CLI 跑起来。
 
 你不需要安装任何东西，只需要一个浏览器和已有的 CLI。
@@ -54,7 +56,7 @@
 
 ## 5. 拿到 Share URL
 
-进 **Share Market →「我的租用」**（`/share-market/?view=rentals`）。租用卡片上的「打开 Share」指向你的 Share URL，形如：
+进入「Share 市场 → 选购 → 我的」（`/share-market/?view=catalog&scope=mine`），在租用卡片点「连接」查看 Share URL 和 Key。地址示例如下。
 
 ```text
 https://<子域名>.jptokenswitch.cc
