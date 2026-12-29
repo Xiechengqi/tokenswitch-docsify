@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>在 Token Market 挂售 Share — TokenSwitch 文档</title>
+    <link rel="icon" href="/_media/favicon.ico" />
+    <meta
+      name="keywords"
+      content="TokenSwitch,tokenswitch-client,tokenswitch-router,Claude Code,Codex,Gemini CLI,Token Market,按量计费,Share Market,拼车,Client Market"
+    />
+    <meta
+      name="description"
+      content="如果白天自己用账号，晚上想出售剩余额度，可以给一张私有 Share 设置接单时段。Router 负责按模型定价和分配请求，你控制授权、时段、额度、并发和期限。收入随实际成交变化。"
+    />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <link rel="canonical" href="https://docs.tokenswitch.org/token-market/selling/" />
+    <meta property="og:site_name" content="TokenSwitch 文档" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="在 Token Market 挂售 Share — TokenSwitch 文档" />
+    <meta property="og:url" content="https://docs.tokenswitch.org/token-market/selling/" />
+    <meta
+      property="og:description"
+      content="如果白天自己用账号，晚上想出售剩余额度，可以给一张私有 Share 设置接单时段。Router 负责按模型定价和分配请求，你控制授权、时段、额度、并发和期限。收入随实际成交变化。"
+    />
+
+    <!-- Self-hosted (see docs/vendor/VERSIONS.txt). jsdelivr is unreachable from
+         parts of the audience this site is written for; a blocked CDN renders
+         the whole page blank, for readers and for crawlers alike. -->
+    <link rel="stylesheet" href="/vendor/docsify/vue.css" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "@id": "https://docs.tokenswitch.org/#website",
+        "name": "TokenSwitch 文档",
+        "url": "https://docs.tokenswitch.org/",
+        "inLanguage": "zh-Hans",
+        "publisher": {
+          "@type": "Organization",
+          "name": "TokenSwitch",
+          "url": "https://tokenswitch.org/",
+          "sameAs": [
+            "https://github.com/Xiechengqi/tokenswitch-client",
+            "https://github.com/Xiechengqi/tokenswitch-router"
+          ]
+        }
+      }
+    </script>
+    <link rel="alternate" type="text/markdown" href="/token-market/selling.md" />
+</head>
+
+  <body>
+    <div id="app"><aside class="sidebar"><div class="sidebar-nav" role="navigation"><ul>
+<li><p>总览</p>
+<ul>
+<li><a href="/">TokenSwitch 是什么</a></li>
+<li><a href="/intro/architecture">架构</a></li>
+<li><a href="/intro/concepts">关键概念</a></li>
+<li><a href="/intro/roles">角色与入门路径</a></li>
+</ul>
+</li>
+<li><p>Token Market（按量交易）</p>
+<ul>
+<li><a href="/token-market/quickstart">选模型与付费体验</a></li>
+<li><a href="/token-market/api">API Key 与调用方式</a></li>
+<li><a href="/token-market/billing">计费与争议</a></li>
+<li><a href="/token-market/selling">挂售 Share 与接单时段</a></li>
+<li><a href="/token-market/admission">接收规则与核验</a></li>
+</ul>
+</li>
+<li><p>Share Market（租拼车位）</p>
+<ul>
+<li><a href="/share-market/quickstart">快速开始</a></li>
+<li><a href="/share-market/rent">挑选与租用拼车位</a></li>
+<li><a href="/share-market/using-cli">在 CLI 中使用</a></li>
+<li><a href="/share-market/billing">钱包与计费</a></li>
+</ul>
+</li>
+<li><p>Share Owner（出 token）</p>
+<ul>
+<li><a href="/provider/quickstart">快速开始</a></li>
+<li><a href="/provider/install">安装 Client</a></li>
+<li><a href="/provider/add-provider">添加供应商与账号</a></li>
+<li><a href="/provider/share">创建 Share</a></li>
+<li><a href="/provider/listing">挂售拼车位</a></li>
+<li><a href="/provider/pricing">定价与服务期限</a></li>
+<li><a href="/provider/access">租用准入</a></li>
+<li><a href="/provider/billing">收入与余额</a></li>
+<li><a href="/provider/dashboard">看用量</a></li>
+</ul>
+</li>
+<li><p>Client Market（出租 / 租用在线 Client）</p>
+<ul>
+<li><a href="/client-market/overview">概览</a></li>
+<li><a href="/client-market/host-provider">出租 Client</a></li>
+<li><a href="/client-market/rent-host">租用 Client</a></li>
+</ul>
+</li>
+<li><p>路由公开面</p>
+<ul>
+<li><a href="/router/dashboard">Dashboard</a></li>
+<li><a href="/router/login">邮箱登录</a></li>
+<li><a href="/router/share-access">Share 访问与脱敏</a></li>
+</ul>
+</li>
+<li><p>自部署</p>
+<ul>
+<li><a href="/self-host/overview">概览</a></li>
+<li><a href="/self-host/router-deploy">部署 Router</a></li>
+<li><a href="/self-host/client-onboard">接入 Client</a></li>
+<li><a href="/self-host/dns-tls">域名与 TLS</a></li>
+</ul>
+</li>
+<li><p>参考</p>
+<ul>
+<li><a href="/reference/glossary">术语表</a></li>
+<li><a href="/reference/faq">常见问题</a></li>
+<li><a href="/reference/security">安全与边界</a></li>
+<li><a href="/reference/router-env">Router 环境变量</a></li>
+<li><a href="/reference/retired">已下线功能</a></li>
+<li><a href="/reference/changelog">更新历史</a></li>
+<li><a href="/reference/links">相关链接</a></li>
+</ul>
+</li>
+</ul>
+</div></aside>
+<main class="content"><article class="markdown-section"><h1>在 Token Market 挂售 Share</h1>
+<p>如果白天自己用账号，晚上想出售剩余额度，可以给一张私有 Share 设置接单时段。Router 负责按模型定价和分配请求，你控制授权、时段、额度、并发和期限。收入随实际成交变化。</p>
+<h2>先确认能否出售</h2>
+<ol>
+<li>确认上游许可允许付费转售，并确认可以在自己的设备上处理第三方请求。能登录或通过健康检查并不代表获得许可。</li>
+<li>用已在本站注册并验证邮箱的 Share 所有者账号登录。先<a href="/provider/install">安装 Client</a>、<a href="/provider/add-provider">添加账号</a>并<a href="/provider/share">创建 Share</a>，保持 Client 在线。</li>
+<li>核对 Share 和供应商同时开启的 App。Responses、Chat Completions 使用 Codex，Messages 使用 Claude，Gemini 使用 Gemini。固定上游要与市场模型 ID 精确匹配。透传还需符合过滤器和模型权限。</li>
+<li>确认 Share 未开启公开免费、没有开放的拼车挂牌或未释放的拼车义务，所在 Client 也未处于整机租赁中。普通私有授权和自用可以保留。</li>
+</ol>
+<h2>在 Router 挂售</h2>
+<ol>
+<li><p>进入绑定站点的「Token 市场 → 挂售」。查看可挂售的私有 Share。普通 Share 里的「Token 市场」是只读身份，可以点链接进入挂售页，不能手动输入保留邮箱。</p>
+</li>
+<li><p>在挂售设置核对各 API 的可选模型、来源和预计到手价。仅勾选愿意出售的组合。每个 API 下的「以后某供应商新增的模型也自动挂售」只对这个 API 和当前供应商有效。勾选后，该供应商后续符合要求的新模型也可接单，你取消勾选过的模型不会自动加入，其他 API 或换了供应商仍需主动选择。</p>
+</li>
+<li><p>默认不自动下架，一直接单到你下架或 Share 到期。只想卖本期额度时，在「自动下架」中选「上游额度重置时」，也可以指定时间。到时只停止接新单，进行中的请求照常完成，重新挂售即可继续。额度、自动下架和接单时段各占一行，点开即可修改。「额度」一行可设置 Token 或美元等值额度、周期和并发，必要时核对已用额度。所有已选 API 与模型共用同一份限额和接单时段。确认后等待 Client 同步。修改挂售设置时，原挂售继续接单，Client 确认后才换成新设置。Client 拒绝时原挂售不受影响。</p>
+</li>
+</ol>
+<p>如果没有合适的商品，检查站点接收规则和本地设置。自定义来源需要本站 Owner <a href="/token-market/admission">逐张核验</a>。站长发布或核验后，卖家仍需主动挂售。</p>
+<h2>只在夜间接单</h2>
+<p>在 Router 挂售设置中点开「全天接单」一行，选择时区、每天、按星期或仅一次，检查预览后点「按时段挂售」。从第一次挂售就可以限定时段。未设时段时默认全天。已挂售的 Share 从「挂售设置」修改。</p>
+<p>例如按 <code>Asia/Shanghai</code> 选择周一到周五，每天 22:00 至次日 08:00。周五那段会延续到周六早上。22:00 起允许新单，08:00 起停止新单，已经开始的生成可以继续消耗额度。浏览器可以关闭，Client 需保持在线。</p>
+<ul>
+<li>每周最多 14 组时段，可跨午夜、每天多段。跨日按开始日勾选，时段不要重叠。整天开放用「全天」。</li>
+<li>预览取接单时段、授权和 Share 期限的交集。派单时还会检查对应供应商的订阅、限额和健康状态。修改时段不会自动延期或重置用量。</li>
+<li>时段只影响这张 Share 的市场新单。其他 Share 和自用仍会消耗同一上游账号的额度。等待时段期间仍保留市场授权和拼车限制。</li>
+</ul>
+<h2>已授权，为什么还没接到单</h2>
+<table>
+<thead>
+<tr>
+<th>挂售页提示或现象</th>
+<th>下一步</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>挂售已失效</td>
+<td>上游绑定或授权有变动，核对后重新确认挂售</td>
+</tr>
+<tr>
+<td>无匹配商品</td>
+<td>核对站点接收的 API 和精确模型。固定模型的 Share 只接同名模型，透传按模型名单匹配。站点新增 API 后需主动选择</td>
+</tr>
+<tr>
+<td>待核验、核验已到期</td>
+<td>自定义来源需要站长逐张核对。更换上游或撤销后需要重新核对</td>
+</tr>
+<tr>
+<td>等待来源信息或需确认</td>
+<td>检查 Router 与 Client 版本、安装绑定和授权，按提示重新确认</td>
+</tr>
+<tr>
+<td>已接收，等待时段</td>
+<td>看时区、下次开始时间与授权到期时间</td>
+</tr>
+<tr>
+<td>已接收，暂不可用</td>
+<td>查在线状态、模型健康、额度、并发、冷却、租约占用和风控</td>
+</tr>
+<tr>
+<td>可接单，仍无收益</td>
+<td>当前具备接单条件。成交取决于买家需求、Key 范围、价格与同价供给负载。为分散风控风险，每个买家只固定使用少数几个账号，同价时各账号的订单可能不均</td>
+</tr>
+</tbody></table>
+<h2>查收入和下架</h2>
+<p>「挂售 → 收益明细」可按订单查净收益和到账状态。挂售设置里的到手倍率用于比较报价。卖家的美元等值限额按官方用量消耗，收入按买家实付扣除服务费计算。见<a href="/token-market/billing">计费与争议</a>。</p>
+<p>在 Router 挂售页展开这张 Share 的详情，点「下架」。Router 确认停单后停止签发新许可，离线 Client 的授权清理可能稍后完成。已获执行许可的订单仍按原合同处理。若提示清理冲突，请核对当前授权再确认移除。恢复出售时从 Router 明确重新挂售并核对保留的时段。</p>
+</article></main></div>
+    <script>
+      /* Every route is also a real directory index on GitHub Pages (see
+         `tools/build-docs-site.mjs`), so history mode answers 200 instead of the
+         404.html fallback — a crawler that gets a 404 status will not index the
+         page no matter what the body says. */
+      const SITE_ORIGIN = 'https://docs.tokenswitch.org';
+
+      /* This site used hash routing until it moved to history mode. Old links
+         live on in READMEs, chat logs, bookmarks and search results, and
+         docsify does not translate them, so `/#/intro/architecture` would
+         silently land on the cover page. Rewrite before docsify boots. */
+      if (window.location.hash.startsWith('#/')) {
+        const target = window.location.hash.slice(1);
+        window.history.replaceState(null, '', target === '/' ? '/' : target);
+      }
+
+      /* GitHub Pages 301s every extensionless deep link to its trailing-slash
+         directory index. docsify reads a trailing slash as "load README.md in
+         this directory", so deep links used to boot straight into its 404 page
+         even though the prerendered content was right there. Strip the slash
+         back off before docsify boots; canonical URLs keep the trailing slash,
+         so this only changes which markdown docsify fetches, not the address
+         a crawler indexes. */
+      if (
+        window.location.pathname !== '/' &&
+        window.location.pathname.endsWith('/') &&
+        !window.location.hash.startsWith('#/')
+      ) {
+        window.history.replaceState(
+          null,
+          '',
+          window.location.pathname.replace(/\/+$/, '') + window.location.search,
+        );
+      }
+
+      function canonicalUrl() {
+        const path = window.location.pathname.replace(/index\.html$/, '');
+        return SITE_ORIGIN + (path.endsWith('/') ? path : `${path}/`);
+      }
+
+      /** Keep <link rel=canonical>/og:url in step with the client-side route. */
+      const canonicalPlugin = (hook) => {
+        hook.doneEach(() => {
+          const href = canonicalUrl();
+          const link =
+            document.querySelector('link[rel="canonical"]') ||
+            document.head.appendChild(
+              Object.assign(document.createElement('link'), {
+                rel: 'canonical',
+              }),
+            );
+          link.href = href;
+
+          const ogUrl = document.querySelector('meta[property="og:url"]');
+          if (ogUrl) ogUrl.setAttribute('content', href);
+
+          const ogTitle = document.querySelector('meta[property="og:title"]');
+          if (ogTitle) ogTitle.setAttribute('content', document.title);
+
+          /* Retired stubs are reachable so old links survive, but they are
+             dead ends — keep them out of the index. */
+          const section = document.querySelector('.markdown-section');
+          const retired = !!section && section.textContent.includes('本页已下线');
+          let robots = document.querySelector('meta[name="robots"]');
+          if (retired && !robots) {
+            robots = document.head.appendChild(
+              Object.assign(document.createElement('meta'), { name: 'robots' }),
+            );
+          }
+          if (robots) {
+            robots.setAttribute(
+              'content',
+              retired ? 'noindex,follow' : 'index,follow',
+            );
+          }
+
+          const first = document.querySelector('#main > p, .markdown-section > p');
+          const summary = first && first.textContent.trim().slice(0, 160);
+          if (summary) {
+            for (const sel of [
+              'meta[name="description"]',
+              'meta[property="og:description"]',
+            ]) {
+              const el = document.querySelector(sel);
+              if (el) el.setAttribute('content', summary);
+            }
+          }
+        });
+      };
+
+      window.$docsify = {
+        name: 'TokenSwitch',
+        nameLink: '/',
+        repo: 'Xiechengqi/tokenswitch-docsify',
+        routerMode: 'history',
+        basePath: '/',
+        auto2top: true,
+        coverpage: true,
+        loadSidebar: true,
+        loadNavbar: true,
+        mergeNavbar: true,
+        alias: {
+          '/.+/_sidebar[.]md': '/_sidebar.md',
+          '/.+/_navbar[.]md': '/_navbar.md',
+        },
+        maxLevel: 4,
+        subMaxLevel: 2,
+        search: {
+          noData: '没有结果',
+          placeholder: '搜索',
+          paths: 'auto',
+          depth: 6,
+        },
+        plugins: [canonicalPlugin],
+      };
+    </script>
+    <script src="/vendor/docsify/docsify.min.js"></script>
+    <script src="/vendor/docsify/search.min.js"></script>
+    <script src="/vendor/prism/prism-bash.min.js"></script>
+    <script src="/vendor/prism/prism-toml.min.js"></script>
+    <script src="/vendor/prism/prism-rust.min.js"></script>
+    <script src="/vendor/prism/prism-json.min.js"></script>
+    <script src="/vendor/prism/prism-ini.min.js"></script>
+  </body>
+</html>
